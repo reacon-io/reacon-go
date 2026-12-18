@@ -3817,11 +3817,11 @@ type ApiExecuteIntegrationCapabilityRequest struct {
 	ApiService IntegrationsAPI
 	capability string
 	executeIntegrationCapabilityRequest *ExecuteIntegrationCapabilityRequest
-	xLumenreachIntegration *string
-	xLumenreachInstallId *string
-	xLumenreachTimestamp *string
-	xLumenreachEventId *string
-	xLumenreachSignature *string
+	xReaconIntegration *string
+	xReaconInstallId *string
+	xReaconTimestamp *string
+	xReaconEventId *string
+	xReaconSignature *string
 }
 
 func (r ApiExecuteIntegrationCapabilityRequest) ExecuteIntegrationCapabilityRequest(executeIntegrationCapabilityRequest ExecuteIntegrationCapabilityRequest) ApiExecuteIntegrationCapabilityRequest {
@@ -3830,32 +3830,32 @@ func (r ApiExecuteIntegrationCapabilityRequest) ExecuteIntegrationCapabilityRequ
 }
 
 // Optional origin signing profile. If any origin header is present, all five are required.
-func (r ApiExecuteIntegrationCapabilityRequest) XLumenreachIntegration(xLumenreachIntegration string) ApiExecuteIntegrationCapabilityRequest {
-	r.xLumenreachIntegration = &xLumenreachIntegration
+func (r ApiExecuteIntegrationCapabilityRequest) XReaconIntegration(xReaconIntegration string) ApiExecuteIntegrationCapabilityRequest {
+	r.xReaconIntegration = &xReaconIntegration
 	return r
 }
 
 // Required together with the other Segment origin headers when origin signing is used.
-func (r ApiExecuteIntegrationCapabilityRequest) XLumenreachInstallId(xLumenreachInstallId string) ApiExecuteIntegrationCapabilityRequest {
-	r.xLumenreachInstallId = &xLumenreachInstallId
+func (r ApiExecuteIntegrationCapabilityRequest) XReaconInstallId(xReaconInstallId string) ApiExecuteIntegrationCapabilityRequest {
+	r.xReaconInstallId = &xReaconInstallId
 	return r
 }
 
 // Required together with the other Segment origin headers when origin signing is used.
-func (r ApiExecuteIntegrationCapabilityRequest) XLumenreachTimestamp(xLumenreachTimestamp string) ApiExecuteIntegrationCapabilityRequest {
-	r.xLumenreachTimestamp = &xLumenreachTimestamp
+func (r ApiExecuteIntegrationCapabilityRequest) XReaconTimestamp(xReaconTimestamp string) ApiExecuteIntegrationCapabilityRequest {
+	r.xReaconTimestamp = &xReaconTimestamp
 	return r
 }
 
 // Required together with the other Segment origin headers when origin signing is used.
-func (r ApiExecuteIntegrationCapabilityRequest) XLumenreachEventId(xLumenreachEventId string) ApiExecuteIntegrationCapabilityRequest {
-	r.xLumenreachEventId = &xLumenreachEventId
+func (r ApiExecuteIntegrationCapabilityRequest) XReaconEventId(xReaconEventId string) ApiExecuteIntegrationCapabilityRequest {
+	r.xReaconEventId = &xReaconEventId
 	return r
 }
 
 // Required together with the other Segment origin headers when origin signing is used.
-func (r ApiExecuteIntegrationCapabilityRequest) XLumenreachSignature(xLumenreachSignature string) ApiExecuteIntegrationCapabilityRequest {
-	r.xLumenreachSignature = &xLumenreachSignature
+func (r ApiExecuteIntegrationCapabilityRequest) XReaconSignature(xReaconSignature string) ApiExecuteIntegrationCapabilityRequest {
+	r.xReaconSignature = &xReaconSignature
 	return r
 }
 
@@ -3922,20 +3922,20 @@ func (a *IntegrationsAPIService) ExecuteIntegrationCapabilityExecute(r ApiExecut
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.xLumenreachIntegration != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lumenreach-integration", r.xLumenreachIntegration, "simple", "")
+	if r.xReaconIntegration != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-integration", r.xReaconIntegration, "simple", "")
 	}
-	if r.xLumenreachInstallId != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lumenreach-install-id", r.xLumenreachInstallId, "simple", "")
+	if r.xReaconInstallId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-install-id", r.xReaconInstallId, "simple", "")
 	}
-	if r.xLumenreachTimestamp != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lumenreach-timestamp", r.xLumenreachTimestamp, "simple", "")
+	if r.xReaconTimestamp != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-timestamp", r.xReaconTimestamp, "simple", "")
 	}
-	if r.xLumenreachEventId != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lumenreach-event-id", r.xLumenreachEventId, "simple", "")
+	if r.xReaconEventId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-event-id", r.xReaconEventId, "simple", "")
 	}
-	if r.xLumenreachSignature != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lumenreach-signature", r.xLumenreachSignature, "simple", "")
+	if r.xReaconSignature != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-signature", r.xReaconSignature, "simple", "")
 	}
 	// body params
 	localVarPostBody = r.executeIntegrationCapabilityRequest
