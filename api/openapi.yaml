@@ -36,7 +36,7 @@ paths:
           \ all five are required."
         explode: false
         in: header
-        name: x-lumenreach-integration
+        name: x-reacon-integration
         required: false
         schema:
           enum:
@@ -47,7 +47,7 @@ paths:
           origin signing is used.
         explode: false
         in: header
-        name: x-lumenreach-install-id
+        name: x-reacon-install-id
         required: false
         schema:
           type: string
@@ -56,7 +56,7 @@ paths:
           origin signing is used.
         explode: false
         in: header
-        name: x-lumenreach-timestamp
+        name: x-reacon-timestamp
         required: false
         schema:
           type: string
@@ -65,7 +65,7 @@ paths:
           origin signing is used.
         explode: false
         in: header
-        name: x-lumenreach-event-id
+        name: x-reacon-event-id
         required: false
         schema:
           type: string
@@ -74,7 +74,7 @@ paths:
           origin signing is used.
         explode: false
         in: header
-        name: x-lumenreach-signature
+        name: x-reacon-signature
         required: false
         schema:
           type: string
@@ -473,7 +473,7 @@ paths:
   /v1/emails:
     get:
       description: "Lists emails and optional sources. This request may consume credits\
-        \ even though it uses GET. The nextCursor value is null at the end. X-LR-Cursor\
+        \ even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor\
         \ overrides cursor; when both limits are present, the smaller limit applies.\
         \ Do not automatically retry a failed or interrupted request."
       operationId: listEmails
@@ -531,7 +531,7 @@ paths:
       - description: Overrides the query cursor.
         explode: false
         in: header
-        name: x-lr-cursor
+        name: x-reacon-cursor
         required: false
         schema:
           type: string
@@ -539,7 +539,7 @@ paths:
       - description: Page size; capped by the query limit when both are provided.
         explode: false
         in: header
-        name: x-lr-limit
+        name: x-reacon-limit
         required: false
         schema:
           maximum: 500
@@ -695,7 +695,7 @@ paths:
       - description: "Overrides the query limit, then bounded to 1–500."
         explode: false
         in: header
-        name: x-lr-limit
+        name: x-reacon-limit
         required: false
         schema:
           maximum: 500
@@ -768,7 +768,7 @@ paths:
       x-reacon-service: public-api
   /v1/emails/{email}/mentions:
     get:
-      description: Returns a cursor page of source mentions. X-LR-Cursor and X-LR-Limit
+      description: Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit
         override query values. A full page can carry a cursor even if the next page
         is empty; continue until nextCursor is null.
       operationId: listEmailMentions
@@ -800,7 +800,7 @@ paths:
       - description: "Overrides the query limit, then bounded to 1–500."
         explode: false
         in: header
-        name: x-lr-limit
+        name: x-reacon-limit
         required: false
         schema:
           maximum: 500
@@ -810,7 +810,7 @@ paths:
       - description: Overrides the query cursor.
         explode: false
         in: header
-        name: x-lr-cursor
+        name: x-reacon-cursor
         required: false
         schema:
           type: string
@@ -898,7 +898,7 @@ paths:
       - description: "Overrides the query limit, then bounded to 1–500."
         explode: false
         in: header
-        name: x-lr-limit
+        name: x-reacon-limit
         required: false
         schema:
           maximum: 500

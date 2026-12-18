@@ -40,7 +40,7 @@ type EmailsAPI interface {
 	/*
 	ListEmailMentions List sources mentioning an email
 
-	Returns a cursor page of source mentions. X-LR-Cursor and X-LR-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+	Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -55,7 +55,7 @@ type EmailsAPI interface {
 	/*
 	ListEmails List and reveal emails for a domain
 
-	Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-LR-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+	Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListEmailsRequest
@@ -283,8 +283,8 @@ type ApiListEmailMentionsRequest struct {
 	email string
 	limit *int32
 	cursor *string
-	xLrLimit *int32
-	xLrCursor *string
+	xReaconLimit *int32
+	xReaconCursor *string
 }
 
 func (r ApiListEmailMentionsRequest) Limit(limit int32) ApiListEmailMentionsRequest {
@@ -298,14 +298,14 @@ func (r ApiListEmailMentionsRequest) Cursor(cursor string) ApiListEmailMentionsR
 }
 
 // Overrides the query limit, then bounded to 1–500.
-func (r ApiListEmailMentionsRequest) XLrLimit(xLrLimit int32) ApiListEmailMentionsRequest {
-	r.xLrLimit = &xLrLimit
+func (r ApiListEmailMentionsRequest) XReaconLimit(xReaconLimit int32) ApiListEmailMentionsRequest {
+	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
 // Overrides the query cursor.
-func (r ApiListEmailMentionsRequest) XLrCursor(xLrCursor string) ApiListEmailMentionsRequest {
-	r.xLrCursor = &xLrCursor
+func (r ApiListEmailMentionsRequest) XReaconCursor(xReaconCursor string) ApiListEmailMentionsRequest {
+	r.xReaconCursor = &xReaconCursor
 	return r
 }
 
@@ -316,7 +316,7 @@ func (r ApiListEmailMentionsRequest) Execute() (*EmailMentionsPage, *http.Respon
 /*
 ListEmailMentions List sources mentioning an email
 
-Returns a cursor page of source mentions. X-LR-Cursor and X-LR-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -375,11 +375,11 @@ func (a *EmailsAPIService) ListEmailMentionsExecute(r ApiListEmailMentionsReques
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.xLrLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-limit", r.xLrLimit, "simple", "")
+	if r.xReaconLimit != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
-	if r.xLrCursor != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-cursor", r.xLrCursor, "simple", "")
+	if r.xReaconCursor != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-cursor", r.xReaconCursor, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication
@@ -501,8 +501,8 @@ type ApiListEmailsRequest struct {
 	cursor *string
 	sourcesLimit *int32
 	onlyIfFree *string
-	xLrCursor *string
-	xLrLimit *int32
+	xReaconCursor *string
+	xReaconLimit *int32
 }
 
 func (r ApiListEmailsRequest) Domain(domain string) ApiListEmailsRequest {
@@ -536,14 +536,14 @@ func (r ApiListEmailsRequest) OnlyIfFree(onlyIfFree string) ApiListEmailsRequest
 }
 
 // Overrides the query cursor.
-func (r ApiListEmailsRequest) XLrCursor(xLrCursor string) ApiListEmailsRequest {
-	r.xLrCursor = &xLrCursor
+func (r ApiListEmailsRequest) XReaconCursor(xReaconCursor string) ApiListEmailsRequest {
+	r.xReaconCursor = &xReaconCursor
 	return r
 }
 
 // Page size; capped by the query limit when both are provided.
-func (r ApiListEmailsRequest) XLrLimit(xLrLimit int32) ApiListEmailsRequest {
-	r.xLrLimit = &xLrLimit
+func (r ApiListEmailsRequest) XReaconLimit(xReaconLimit int32) ApiListEmailsRequest {
+	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
@@ -554,7 +554,7 @@ func (r ApiListEmailsRequest) Execute() (*EmailPage, *http.Response, error) {
 /*
 ListEmails List and reveal emails for a domain
 
-Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-LR-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiListEmailsRequest
@@ -623,11 +623,11 @@ func (a *EmailsAPIService) ListEmailsExecute(r ApiListEmailsRequest) (*EmailPage
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.xLrCursor != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-cursor", r.xLrCursor, "simple", "")
+	if r.xReaconCursor != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-cursor", r.xReaconCursor, "simple", "")
 	}
-	if r.xLrLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-limit", r.xLrLimit, "simple", "")
+	if r.xReaconLimit != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication
@@ -745,7 +745,7 @@ type ApiRevealEmailRequest struct {
 	ApiService EmailsAPI
 	email string
 	limit *int32
-	xLrLimit *int32
+	xReaconLimit *int32
 }
 
 func (r ApiRevealEmailRequest) Limit(limit int32) ApiRevealEmailRequest {
@@ -754,8 +754,8 @@ func (r ApiRevealEmailRequest) Limit(limit int32) ApiRevealEmailRequest {
 }
 
 // Overrides the query limit, then bounded to 1–500.
-func (r ApiRevealEmailRequest) XLrLimit(xLrLimit int32) ApiRevealEmailRequest {
-	r.xLrLimit = &xLrLimit
+func (r ApiRevealEmailRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailRequest {
+	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
@@ -822,8 +822,8 @@ func (a *EmailsAPIService) RevealEmailExecute(r ApiRevealEmailRequest) (*EmailRe
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.xLrLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-limit", r.xLrLimit, "simple", "")
+	if r.xReaconLimit != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication
@@ -963,7 +963,7 @@ type ApiRevealEmailByIdRequest struct {
 	ApiService EmailsAPI
 	id string
 	limit *int32
-	xLrLimit *int32
+	xReaconLimit *int32
 }
 
 func (r ApiRevealEmailByIdRequest) Limit(limit int32) ApiRevealEmailByIdRequest {
@@ -972,8 +972,8 @@ func (r ApiRevealEmailByIdRequest) Limit(limit int32) ApiRevealEmailByIdRequest 
 }
 
 // Overrides the query limit, then bounded to 1–500.
-func (r ApiRevealEmailByIdRequest) XLrLimit(xLrLimit int32) ApiRevealEmailByIdRequest {
-	r.xLrLimit = &xLrLimit
+func (r ApiRevealEmailByIdRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailByIdRequest {
+	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
@@ -1040,8 +1040,8 @@ func (a *EmailsAPIService) RevealEmailByIdExecute(r ApiRevealEmailByIdRequest) (
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	if r.xLrLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-lr-limit", r.xLrLimit, "simple", "")
+	if r.xReaconLimit != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication
