@@ -21,7 +21,7 @@ var _ MappedNullable = &ProductPersonEnrichInput{}
 
 // ProductPersonEnrichInput struct for ProductPersonEnrichInput
 type ProductPersonEnrichInput struct {
-	Email string `json:"email" validate:"regexp=^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
+	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
 }
 
 type _ProductPersonEnrichInput ProductPersonEnrichInput

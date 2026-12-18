@@ -29478,7 +29478,7 @@ components:
           updatedAt: 2000-01-23T04:56:07.000+00:00
       properties:
         message:
-          $ref: "#/components/schemas/MailPostInboxByMessageIdResponse200_message"
+          $ref: "#/components/schemas/MailInboxMessageRecord"
       required:
       - message
       type: object
@@ -32168,7 +32168,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
       required:
@@ -33331,7 +33331,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
         firstName:
@@ -34114,7 +34114,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
         firstName:
@@ -34853,7 +34853,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
       required:
@@ -34982,7 +34982,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
         idempotencyKey:
@@ -40971,14 +40971,6 @@ components:
       - tenantId
       - updatedAt
       type: object
-    MailPostInboxByMessageIdResponse200_message:
-      anyOf:
-      - $ref: "#/components/schemas/MailInboxMessageRecord"
-      - not:
-          type: object
-        nullable: true
-        type: object
-        x-reacon-null-only: true
     MailPostMailboxesManualRequest_imap:
       additionalProperties: false
       example:
@@ -41366,7 +41358,7 @@ components:
         email:
           format: email
           maxLength: 320
-          pattern: "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\\
+          pattern: "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\
             -]*\\.)+[A-Za-z]{2,}$"
           type: string
         leadId:
