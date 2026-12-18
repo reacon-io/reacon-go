@@ -1,4 +1,5 @@
 import { fixtureProxyDockerArgs } from './fixed-origin/proxy.mjs';
+import { privateNativeCache } from './private-native-cache.mjs';
 import { readFile, mkdir, realpath, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -41,6 +42,10 @@ for (const [name, expected] of Object.entries(manifest.files)) {
 const cases = JSON.parse(await readFile(resolve(suite, 'cases.json')));
 if (cases.length !== manifest.recordedScenarios || new Set(cases.map(item => item.id)).size !== cases.length) throw new Error('Recording inventory mismatch');
 await mkdir(output, { recursive: true });
+// Go modules come from proxy.golang.org; a transient TLS timeout there failed a
+// whole release. The private job retains a checksum-verified module cache per
+// pinned image; public CI keeps a fresh per-run cache. Never test evidence.
+const goModules = manifest.family === 'go' ? await privateNativeCache({ family: 'go', image: manifest.image, output }) : null;
 const run = await import('node:fs').then(({ createWriteStream }) => createWriteStream(resolve(output, 'run.log')));
 const server = await startRecordingServer(cases), streams = await startStreamServer();
 try {
@@ -50,6 +55,9 @@ try {
     '-e', `REACON_TEST_URL=${server.url}/${family}`, '-e', `REACON_STREAM_TEST_URL=${streams.url}/${family}`,
     '-e', 'REACON_CASES_FILE=/suite/cases.json', '-e', 'REACON_RESULTS_FILE=/results/responses.json',
     '-e', 'COMPOSER_HOME=/results/composer', '-e', 'GOCACHE=/results/go-build', '-e', 'GOPATH=/results/go',
+    ...(goModules ? ['-v', `${goModules.directory}:/gomodcache`, '-e', 'GOMODCACHE=/gomodcache/mod', '-e', 'GOFLAGS=-modcacherw',
+      // Serve already-verified modules from the cache before the network.
+      '-e', 'GOPROXY=file:///gomodcache/mod/cache/download,https://proxy.golang.org'] : []),
     '-e', 'GOTOOLCHAIN=local', '-e', 'CI=true', manifest.image, 'sh', `/suite/${family}.sh`];
   const exitCode = await new Promise((done, reject) => {
     const child = spawn('docker', args, { stdio: ['ignore', 'pipe', 'pipe'] });
