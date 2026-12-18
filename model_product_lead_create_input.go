@@ -24,7 +24,7 @@ type ProductLeadCreateInput struct {
 	// Attribute names must be at most 100 characters. The server enforces this constraint.
 	Attributes *map[string]string `json:"attributes,omitempty"`
 	Company *string `json:"company,omitempty"`
-	Email string `json:"email" validate:"regexp=^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
+	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
 	FirstName *string `json:"firstName,omitempty"`
 	IdempotencyKey string `json:"idempotencyKey"`
 	LastName *string `json:"lastName,omitempty"`

@@ -21,7 +21,7 @@ var _ MappedNullable = &ProductSequenceRecipientsAddInputRecipientsInner{}
 
 // ProductSequenceRecipientsAddInputRecipientsInner struct for ProductSequenceRecipientsAddInputRecipientsInner
 type ProductSequenceRecipientsAddInputRecipientsInner struct {
-	Email string `json:"email" validate:"regexp=^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
+	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2\\,}$"`
 	LeadId *string `json:"leadId,omitempty" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 }
 

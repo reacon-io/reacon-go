@@ -20,7 +20,7 @@ var _ MappedNullable = &MailPostInboxByMessageIdResponse200{}
 
 // MailPostInboxByMessageIdResponse200 struct for MailPostInboxByMessageIdResponse200
 type MailPostInboxByMessageIdResponse200 struct {
-	Message MailPostInboxByMessageIdResponse200Message `json:"message"`
+	Message MailInboxMessageRecord `json:"message"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -30,7 +30,7 @@ type _MailPostInboxByMessageIdResponse200 MailPostInboxByMessageIdResponse200
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewMailPostInboxByMessageIdResponse200(message MailPostInboxByMessageIdResponse200Message) *MailPostInboxByMessageIdResponse200 {
+func NewMailPostInboxByMessageIdResponse200(message MailInboxMessageRecord) *MailPostInboxByMessageIdResponse200 {
 	this := MailPostInboxByMessageIdResponse200{}
 	this.Message = message
 	return &this
@@ -45,9 +45,9 @@ func NewMailPostInboxByMessageIdResponse200WithDefaults() *MailPostInboxByMessag
 }
 
 // GetMessage returns the Message field value
-func (o *MailPostInboxByMessageIdResponse200) GetMessage() MailPostInboxByMessageIdResponse200Message {
+func (o *MailPostInboxByMessageIdResponse200) GetMessage() MailInboxMessageRecord {
 	if o == nil {
-		var ret MailPostInboxByMessageIdResponse200Message
+		var ret MailInboxMessageRecord
 		return ret
 	}
 
@@ -56,7 +56,7 @@ func (o *MailPostInboxByMessageIdResponse200) GetMessage() MailPostInboxByMessag
 
 // GetMessageOk returns a tuple with the Message field value
 // and a boolean to check if the value has been set.
-func (o *MailPostInboxByMessageIdResponse200) GetMessageOk() (*MailPostInboxByMessageIdResponse200Message, bool) {
+func (o *MailPostInboxByMessageIdResponse200) GetMessageOk() (*MailInboxMessageRecord, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -64,7 +64,7 @@ func (o *MailPostInboxByMessageIdResponse200) GetMessageOk() (*MailPostInboxByMe
 }
 
 // SetMessage sets field value
-func (o *MailPostInboxByMessageIdResponse200) SetMessage(v MailPostInboxByMessageIdResponse200Message) {
+func (o *MailPostInboxByMessageIdResponse200) SetMessage(v MailInboxMessageRecord) {
 	o.Message = v
 }
 
