@@ -1405,6 +1405,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/UpdateLeadRequest"
+        required: false
       responses:
         "200":
           content:
@@ -2750,6 +2751,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/StartIntegrationOAuthRequest"
+        required: false
       responses:
         "201":
           content:
@@ -2832,6 +2834,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/StartAttioOAuthRequest"
+        required: false
       responses:
         "201":
           content:
@@ -3801,6 +3804,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/QueueIntegrationLeadExportRequest"
+        required: false
       responses:
         "202":
           content:
@@ -4063,6 +4067,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/QueueNotificationTestRequest"
+        required: false
       responses:
         "202":
           content:
@@ -4577,6 +4582,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/StartGoogleSheetsOAuthRequest"
+        required: false
       responses:
         "201":
           content:
@@ -5018,6 +5024,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LinkMcpIdentityRequest"
+        required: false
       responses:
         "201":
           content:
@@ -5520,6 +5527,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/PreviewSheetWorkflowRequest"
+        required: false
       responses:
         "200":
           content:
@@ -5612,6 +5620,7 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RunSheetWorkflowRequest"
+        required: false
       responses:
         "202":
           content:
