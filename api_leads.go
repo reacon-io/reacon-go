@@ -1222,6 +1222,9 @@ func (a *LeadsAPIService) UpdateLeadExecute(r ApiUpdateLeadRequest) (*UpdateLead
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.updateLeadRequest == nil {
+		return localVarReturnValue, nil, reportError("updateLeadRequest is required and must be specified")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}

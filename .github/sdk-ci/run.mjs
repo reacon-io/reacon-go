@@ -2,7 +2,7 @@ import { fixtureProxyDockerArgs } from './fixed-origin/proxy.mjs';
 import { privateNativeCache } from './private-native-cache.mjs';
 import { readFile, mkdir, realpath, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { runBoundedContainer } from './bounded-container.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startRecordingServer } from './replay-server.mjs';
@@ -59,12 +59,8 @@ try {
       // Serve already-verified modules from the cache before the network.
       '-e', 'GOPROXY=file:///gomodcache/mod/cache/download,https://proxy.golang.org'] : []),
     '-e', 'GOTOOLCHAIN=local', '-e', 'CI=true', manifest.image, 'sh', `/suite/${family}.sh`];
-  const exitCode = await new Promise((done, reject) => {
-    const child = spawn('docker', args, { stdio: ['ignore', 'pipe', 'pipe'] });
-    child.stdout.pipe(process.stdout); child.stderr.pipe(process.stderr);
-    child.stdout.pipe(run, { end: false }); child.stderr.pipe(run, { end: false });
-    child.once('error', reject); child.once('close', code => run.end(() => done(code ?? 1)));
-  });
+  const exitCode = await runBoundedContainer(args, { outputs: [process.stdout, run] });
+  await new Promise(done => run.end(done));
   let recordingFailure, streamingFailure, results = [];
   try { server.assertComplete(family); } catch (error) { recordingFailure = error.message; }
   try { await streams.assertComplete(family); } catch (error) { streamingFailure = error.message; }
