@@ -5586,9 +5586,6 @@ func (a *IntegrationsAPIService) LinkMcpIdentityExecute(r ApiLinkMcpIdentityRequ
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.linkMcpIdentityRequest == nil {
-		return localVarReturnValue, nil, reportError("linkMcpIdentityRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -6789,9 +6786,6 @@ func (a *IntegrationsAPIService) PreviewSheetWorkflowExecute(r ApiPreviewSheetWo
 	if strlen(r.workflowId) > 36 {
 		return localVarReturnValue, nil, reportError("workflowId must have less than 36 elements")
 	}
-	if r.previewSheetWorkflowRequest == nil {
-		return localVarReturnValue, nil, reportError("previewSheetWorkflowRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -7003,9 +6997,6 @@ func (a *IntegrationsAPIService) QueueIntegrationLeadExportExecute(r ApiQueueInt
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.queueIntegrationLeadExportRequest == nil {
-		return localVarReturnValue, nil, reportError("queueIntegrationLeadExportRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -7217,9 +7208,6 @@ func (a *IntegrationsAPIService) QueueNotificationTestExecute(r ApiQueueNotifica
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.queueNotificationTestRequest == nil {
-		return localVarReturnValue, nil, reportError("queueNotificationTestRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -7865,9 +7853,6 @@ func (a *IntegrationsAPIService) RunSheetWorkflowExecute(r ApiRunSheetWorkflowRe
 	if strlen(r.workflowId) > 36 {
 		return localVarReturnValue, nil, reportError("workflowId must have less than 36 elements")
 	}
-	if r.runSheetWorkflowRequest == nil {
-		return localVarReturnValue, nil, reportError("runSheetWorkflowRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -8285,9 +8270,6 @@ func (a *IntegrationsAPIService) StartAttioOAuthExecute(r ApiStartAttioOAuthRequ
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.startAttioOAuthRequest == nil {
-		return localVarReturnValue, nil, reportError("startAttioOAuthRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -8495,9 +8477,6 @@ func (a *IntegrationsAPIService) StartGoogleSheetsOAuthExecute(r ApiStartGoogleS
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.startGoogleSheetsOAuthRequest == nil {
-		return localVarReturnValue, nil, reportError("startGoogleSheetsOAuthRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -8709,9 +8688,6 @@ func (a *IntegrationsAPIService) StartIntegrationOAuthExecute(r ApiStartIntegrat
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.startIntegrationOAuthRequest == nil {
-		return localVarReturnValue, nil, reportError("startIntegrationOAuthRequest is required and must be specified")
-	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
