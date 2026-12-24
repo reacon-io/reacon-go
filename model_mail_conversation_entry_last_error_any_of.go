@@ -24,6 +24,8 @@ type MailConversationEntryLastErrorAnyOf struct {
 	Message string `json:"message"`
 	Outcome string `json:"outcome"`
 	RetryAfterMs *float32 `json:"retryAfterMs,omitempty"`
+	// `sender`: the sending account (sign-in, permission, provider rate limit) or our own lookup of it failed, nothing about this message or its recipient. The engine keeps the message waiting and never spends one of its attempts on it. Not stored with the message.
+	Scope *string `json:"scope,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -153,6 +155,38 @@ func (o *MailConversationEntryLastErrorAnyOf) SetRetryAfterMs(v float32) {
 	o.RetryAfterMs = &v
 }
 
+// GetScope returns the Scope field value if set, zero value otherwise.
+func (o *MailConversationEntryLastErrorAnyOf) GetScope() string {
+	if o == nil || IsNil(o.Scope) {
+		var ret string
+		return ret
+	}
+	return *o.Scope
+}
+
+// GetScopeOk returns a tuple with the Scope field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MailConversationEntryLastErrorAnyOf) GetScopeOk() (*string, bool) {
+	if o == nil || IsNil(o.Scope) {
+		return nil, false
+	}
+	return o.Scope, true
+}
+
+// HasScope returns a boolean if a field has been set.
+func (o *MailConversationEntryLastErrorAnyOf) HasScope() bool {
+	if o != nil && !IsNil(o.Scope) {
+		return true
+	}
+
+	return false
+}
+
+// SetScope gets a reference to the given string and assigns it to the Scope field.
+func (o *MailConversationEntryLastErrorAnyOf) SetScope(v string) {
+	o.Scope = &v
+}
+
 func (o MailConversationEntryLastErrorAnyOf) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -168,6 +202,9 @@ func (o MailConversationEntryLastErrorAnyOf) ToMap() (map[string]interface{}, er
 	toSerialize["outcome"] = o.Outcome
 	if !IsNil(o.RetryAfterMs) {
 		toSerialize["retryAfterMs"] = o.RetryAfterMs
+	}
+	if !IsNil(o.Scope) {
+		toSerialize["scope"] = o.Scope
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -218,6 +255,7 @@ func (o *MailConversationEntryLastErrorAnyOf) UnmarshalJSON(data []byte) (err er
 		delete(additionalProperties, "message")
 		delete(additionalProperties, "outcome")
 		delete(additionalProperties, "retryAfterMs")
+		delete(additionalProperties, "scope")
 		o.AdditionalProperties = additionalProperties
 	}
 
