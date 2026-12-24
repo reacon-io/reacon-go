@@ -22,6 +22,7 @@ var _ MappedNullable = &MailImapCursor{}
 type MailImapCursor struct {
 	LastUid float32 `json:"lastUid"`
 	MailboxPath string `json:"mailboxPath"`
+	Skipped *MailImapSkippedMessages `json:"skipped,omitempty"`
 	UidValidity string `json:"uidValidity"`
 	AdditionalProperties map[string]interface{}
 }
@@ -96,6 +97,38 @@ func (o *MailImapCursor) SetMailboxPath(v string) {
 	o.MailboxPath = v
 }
 
+// GetSkipped returns the Skipped field value if set, zero value otherwise.
+func (o *MailImapCursor) GetSkipped() MailImapSkippedMessages {
+	if o == nil || IsNil(o.Skipped) {
+		var ret MailImapSkippedMessages
+		return ret
+	}
+	return *o.Skipped
+}
+
+// GetSkippedOk returns a tuple with the Skipped field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *MailImapCursor) GetSkippedOk() (*MailImapSkippedMessages, bool) {
+	if o == nil || IsNil(o.Skipped) {
+		return nil, false
+	}
+	return o.Skipped, true
+}
+
+// HasSkipped returns a boolean if a field has been set.
+func (o *MailImapCursor) HasSkipped() bool {
+	if o != nil && !IsNil(o.Skipped) {
+		return true
+	}
+
+	return false
+}
+
+// SetSkipped gets a reference to the given MailImapSkippedMessages and assigns it to the Skipped field.
+func (o *MailImapCursor) SetSkipped(v MailImapSkippedMessages) {
+	o.Skipped = &v
+}
+
 // GetUidValidity returns the UidValidity field value
 func (o *MailImapCursor) GetUidValidity() string {
 	if o == nil {
@@ -132,6 +165,9 @@ func (o MailImapCursor) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["lastUid"] = o.LastUid
 	toSerialize["mailboxPath"] = o.MailboxPath
+	if !IsNil(o.Skipped) {
+		toSerialize["skipped"] = o.Skipped
+	}
 	toSerialize["uidValidity"] = o.UidValidity
 
 	for key, value := range o.AdditionalProperties {
@@ -180,6 +216,7 @@ func (o *MailImapCursor) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "lastUid")
 		delete(additionalProperties, "mailboxPath")
+		delete(additionalProperties, "skipped")
 		delete(additionalProperties, "uidValidity")
 		o.AdditionalProperties = additionalProperties
 	}
