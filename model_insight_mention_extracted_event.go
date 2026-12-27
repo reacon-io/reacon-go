@@ -23,9 +23,12 @@ type InsightMentionExtractedEvent struct {
 	Domain string `json:"domain"`
 	Email string `json:"email"`
 	EmailMoved bool `json:"emailMoved"`
+	Excerpt *string `json:"excerpt,omitempty"`
+	FirstSeen string `json:"firstSeen"`
 	Index int32 `json:"index"`
 	// Known values: mention_extracted. Clients preserve future values.
 	Kind string `json:"kind"`
+	LastSeen string `json:"lastSeen"`
 	SourceType string `json:"sourceType"`
 	SourceUrl string `json:"sourceUrl"`
 	Total int32 `json:"total"`
@@ -38,13 +41,15 @@ type _InsightMentionExtractedEvent InsightMentionExtractedEvent
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewInsightMentionExtractedEvent(domain string, email string, emailMoved bool, index int32, kind string, sourceType string, sourceUrl string, total int32) *InsightMentionExtractedEvent {
+func NewInsightMentionExtractedEvent(domain string, email string, emailMoved bool, firstSeen string, index int32, kind string, lastSeen string, sourceType string, sourceUrl string, total int32) *InsightMentionExtractedEvent {
 	this := InsightMentionExtractedEvent{}
 	this.Domain = domain
 	this.Email = email
 	this.EmailMoved = emailMoved
+	this.FirstSeen = firstSeen
 	this.Index = index
 	this.Kind = kind
+	this.LastSeen = lastSeen
 	this.SourceType = sourceType
 	this.SourceUrl = sourceUrl
 	this.Total = total
@@ -131,6 +136,62 @@ func (o *InsightMentionExtractedEvent) SetEmailMoved(v bool) {
 	o.EmailMoved = v
 }
 
+// GetExcerpt returns the Excerpt field value if set, zero value otherwise.
+func (o *InsightMentionExtractedEvent) GetExcerpt() string {
+	if o == nil || IsNil(o.Excerpt) {
+		var ret string
+		return ret
+	}
+	return *o.Excerpt
+}
+
+// GetExcerptOk returns a tuple with the Excerpt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightMentionExtractedEvent) GetExcerptOk() (*string, bool) {
+	if o == nil || IsNil(o.Excerpt) {
+		return nil, false
+	}
+	return o.Excerpt, true
+}
+
+// HasExcerpt returns a boolean if a field has been set.
+func (o *InsightMentionExtractedEvent) HasExcerpt() bool {
+	if o != nil && !IsNil(o.Excerpt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExcerpt gets a reference to the given string and assigns it to the Excerpt field.
+func (o *InsightMentionExtractedEvent) SetExcerpt(v string) {
+	o.Excerpt = &v
+}
+
+// GetFirstSeen returns the FirstSeen field value
+func (o *InsightMentionExtractedEvent) GetFirstSeen() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.FirstSeen
+}
+
+// GetFirstSeenOk returns a tuple with the FirstSeen field value
+// and a boolean to check if the value has been set.
+func (o *InsightMentionExtractedEvent) GetFirstSeenOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.FirstSeen, true
+}
+
+// SetFirstSeen sets field value
+func (o *InsightMentionExtractedEvent) SetFirstSeen(v string) {
+	o.FirstSeen = v
+}
+
 // GetIndex returns the Index field value
 func (o *InsightMentionExtractedEvent) GetIndex() int32 {
 	if o == nil {
@@ -177,6 +238,30 @@ func (o *InsightMentionExtractedEvent) GetKindOk() (*string, bool) {
 // SetKind sets field value
 func (o *InsightMentionExtractedEvent) SetKind(v string) {
 	o.Kind = v
+}
+
+// GetLastSeen returns the LastSeen field value
+func (o *InsightMentionExtractedEvent) GetLastSeen() string {
+	if o == nil {
+		var ret string
+		return ret
+	}
+
+	return o.LastSeen
+}
+
+// GetLastSeenOk returns a tuple with the LastSeen field value
+// and a boolean to check if the value has been set.
+func (o *InsightMentionExtractedEvent) GetLastSeenOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.LastSeen, true
+}
+
+// SetLastSeen sets field value
+func (o *InsightMentionExtractedEvent) SetLastSeen(v string) {
+	o.LastSeen = v
 }
 
 // GetSourceType returns the SourceType field value
@@ -264,8 +349,13 @@ func (o InsightMentionExtractedEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize["domain"] = o.Domain
 	toSerialize["email"] = o.Email
 	toSerialize["emailMoved"] = o.EmailMoved
+	if !IsNil(o.Excerpt) {
+		toSerialize["excerpt"] = o.Excerpt
+	}
+	toSerialize["firstSeen"] = o.FirstSeen
 	toSerialize["index"] = o.Index
 	toSerialize["kind"] = o.Kind
+	toSerialize["lastSeen"] = o.LastSeen
 	toSerialize["sourceType"] = o.SourceType
 	toSerialize["sourceUrl"] = o.SourceUrl
 	toSerialize["total"] = o.Total
@@ -285,8 +375,10 @@ func (o *InsightMentionExtractedEvent) UnmarshalJSON(data []byte) (err error) {
 		"domain",
 		"email",
 		"emailMoved",
+		"firstSeen",
 		"index",
 		"kind",
+		"lastSeen",
 		"sourceType",
 		"sourceUrl",
 		"total",
@@ -322,8 +414,11 @@ func (o *InsightMentionExtractedEvent) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "domain")
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "emailMoved")
+		delete(additionalProperties, "excerpt")
+		delete(additionalProperties, "firstSeen")
 		delete(additionalProperties, "index")
 		delete(additionalProperties, "kind")
+		delete(additionalProperties, "lastSeen")
 		delete(additionalProperties, "sourceType")
 		delete(additionalProperties, "sourceUrl")
 		delete(additionalProperties, "total")

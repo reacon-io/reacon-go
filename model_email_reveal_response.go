@@ -20,7 +20,6 @@ var _ MappedNullable = &EmailRevealResponse{}
 
 // EmailRevealResponse struct for EmailRevealResponse
 type EmailRevealResponse struct {
-	Mentions []EmailPageResultsInnerSourcesInner `json:"mentions"`
 	Profile EmailRevealResponseProfile `json:"profile"`
 	AdditionalProperties map[string]interface{}
 }
@@ -31,9 +30,8 @@ type _EmailRevealResponse EmailRevealResponse
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewEmailRevealResponse(mentions []EmailPageResultsInnerSourcesInner, profile EmailRevealResponseProfile) *EmailRevealResponse {
+func NewEmailRevealResponse(profile EmailRevealResponseProfile) *EmailRevealResponse {
 	this := EmailRevealResponse{}
-	this.Mentions = mentions
 	this.Profile = profile
 	return &this
 }
@@ -44,30 +42,6 @@ func NewEmailRevealResponse(mentions []EmailPageResultsInnerSourcesInner, profil
 func NewEmailRevealResponseWithDefaults() *EmailRevealResponse {
 	this := EmailRevealResponse{}
 	return &this
-}
-
-// GetMentions returns the Mentions field value
-func (o *EmailRevealResponse) GetMentions() []EmailPageResultsInnerSourcesInner {
-	if o == nil {
-		var ret []EmailPageResultsInnerSourcesInner
-		return ret
-	}
-
-	return o.Mentions
-}
-
-// GetMentionsOk returns a tuple with the Mentions field value
-// and a boolean to check if the value has been set.
-func (o *EmailRevealResponse) GetMentionsOk() ([]EmailPageResultsInnerSourcesInner, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return o.Mentions, true
-}
-
-// SetMentions sets field value
-func (o *EmailRevealResponse) SetMentions(v []EmailPageResultsInnerSourcesInner) {
-	o.Mentions = v
 }
 
 // GetProfile returns the Profile field value
@@ -104,7 +78,6 @@ func (o EmailRevealResponse) MarshalJSON() ([]byte, error) {
 
 func (o EmailRevealResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["mentions"] = o.Mentions
 	toSerialize["profile"] = o.Profile
 
 	for key, value := range o.AdditionalProperties {
@@ -119,7 +92,6 @@ func (o *EmailRevealResponse) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"mentions",
 		"profile",
 	}
 
@@ -150,7 +122,6 @@ func (o *EmailRevealResponse) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
-		delete(additionalProperties, "mentions")
 		delete(additionalProperties, "profile")
 		o.AdditionalProperties = additionalProperties
 	}
