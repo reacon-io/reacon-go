@@ -20,9 +20,9 @@ var _ MappedNullable = &EmailRevealResponse{}
 
 // EmailRevealResponse struct for EmailRevealResponse
 type EmailRevealResponse struct {
-	// No longer returned, removed in the next release. Use listEmailMentions.
+	// Always an empty list. Use listEmailMentions for the sources.
 	// Deprecated
-	Mentions []EmailRevealResponseMentionsInner `json:"mentions,omitempty"`
+	Mentions []EmailPageResultsInnerSourcesInner `json:"mentions"`
 	Profile EmailRevealResponseProfile `json:"profile"`
 	AdditionalProperties map[string]interface{}
 }
@@ -33,8 +33,9 @@ type _EmailRevealResponse EmailRevealResponse
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewEmailRevealResponse(profile EmailRevealResponseProfile) *EmailRevealResponse {
+func NewEmailRevealResponse(mentions []EmailPageResultsInnerSourcesInner, profile EmailRevealResponseProfile) *EmailRevealResponse {
 	this := EmailRevealResponse{}
+	this.Mentions = mentions
 	this.Profile = profile
 	return &this
 }
@@ -47,38 +48,30 @@ func NewEmailRevealResponseWithDefaults() *EmailRevealResponse {
 	return &this
 }
 
-// GetMentions returns the Mentions field value if set, zero value otherwise.
+// GetMentions returns the Mentions field value
 // Deprecated
-func (o *EmailRevealResponse) GetMentions() []EmailRevealResponseMentionsInner {
-	if o == nil || IsNil(o.Mentions) {
-		var ret []EmailRevealResponseMentionsInner
+func (o *EmailRevealResponse) GetMentions() []EmailPageResultsInnerSourcesInner {
+	if o == nil {
+		var ret []EmailPageResultsInnerSourcesInner
 		return ret
 	}
+
 	return o.Mentions
 }
 
-// GetMentionsOk returns a tuple with the Mentions field value if set, nil otherwise
+// GetMentionsOk returns a tuple with the Mentions field value
 // and a boolean to check if the value has been set.
 // Deprecated
-func (o *EmailRevealResponse) GetMentionsOk() ([]EmailRevealResponseMentionsInner, bool) {
-	if o == nil || IsNil(o.Mentions) {
+func (o *EmailRevealResponse) GetMentionsOk() ([]EmailPageResultsInnerSourcesInner, bool) {
+	if o == nil {
 		return nil, false
 	}
 	return o.Mentions, true
 }
 
-// HasMentions returns a boolean if a field has been set.
-func (o *EmailRevealResponse) HasMentions() bool {
-	if o != nil && !IsNil(o.Mentions) {
-		return true
-	}
-
-	return false
-}
-
-// SetMentions gets a reference to the given []EmailRevealResponseMentionsInner and assigns it to the Mentions field.
+// SetMentions sets field value
 // Deprecated
-func (o *EmailRevealResponse) SetMentions(v []EmailRevealResponseMentionsInner) {
+func (o *EmailRevealResponse) SetMentions(v []EmailPageResultsInnerSourcesInner) {
 	o.Mentions = v
 }
 
@@ -116,9 +109,7 @@ func (o EmailRevealResponse) MarshalJSON() ([]byte, error) {
 
 func (o EmailRevealResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	if !IsNil(o.Mentions) {
-		toSerialize["mentions"] = o.Mentions
-	}
+	toSerialize["mentions"] = o.Mentions
 	toSerialize["profile"] = o.Profile
 
 	for key, value := range o.AdditionalProperties {
@@ -133,6 +124,7 @@ func (o *EmailRevealResponse) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
+		"mentions",
 		"profile",
 	}
 

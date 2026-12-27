@@ -15,11 +15,11 @@ import (
 	"fmt"
 )
 
-// checks if the EmailRevealResponseMentionsInner type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &EmailRevealResponseMentionsInner{}
+// checks if the EmailPageResultsInnerSourcesInner type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &EmailPageResultsInnerSourcesInner{}
 
-// EmailRevealResponseMentionsInner struct for EmailRevealResponseMentionsInner
-type EmailRevealResponseMentionsInner struct {
+// EmailPageResultsInnerSourcesInner struct for EmailPageResultsInnerSourcesInner
+type EmailPageResultsInnerSourcesInner struct {
 	Domain string `json:"domain"`
 	Email string `json:"email"`
 	FirstSeen string `json:"first_seen"`
@@ -29,14 +29,14 @@ type EmailRevealResponseMentionsInner struct {
 	AdditionalProperties map[string]interface{}
 }
 
-type _EmailRevealResponseMentionsInner EmailRevealResponseMentionsInner
+type _EmailPageResultsInnerSourcesInner EmailPageResultsInnerSourcesInner
 
-// NewEmailRevealResponseMentionsInner instantiates a new EmailRevealResponseMentionsInner object
+// NewEmailPageResultsInnerSourcesInner instantiates a new EmailPageResultsInnerSourcesInner object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewEmailRevealResponseMentionsInner(domain string, email string, firstSeen string, lastSeen string, sourceType string, sourceUrl string) *EmailRevealResponseMentionsInner {
-	this := EmailRevealResponseMentionsInner{}
+func NewEmailPageResultsInnerSourcesInner(domain string, email string, firstSeen string, lastSeen string, sourceType string, sourceUrl string) *EmailPageResultsInnerSourcesInner {
+	this := EmailPageResultsInnerSourcesInner{}
 	this.Domain = domain
 	this.Email = email
 	this.FirstSeen = firstSeen
@@ -46,16 +46,16 @@ func NewEmailRevealResponseMentionsInner(domain string, email string, firstSeen 
 	return &this
 }
 
-// NewEmailRevealResponseMentionsInnerWithDefaults instantiates a new EmailRevealResponseMentionsInner object
+// NewEmailPageResultsInnerSourcesInnerWithDefaults instantiates a new EmailPageResultsInnerSourcesInner object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewEmailRevealResponseMentionsInnerWithDefaults() *EmailRevealResponseMentionsInner {
-	this := EmailRevealResponseMentionsInner{}
+func NewEmailPageResultsInnerSourcesInnerWithDefaults() *EmailPageResultsInnerSourcesInner {
+	this := EmailPageResultsInnerSourcesInner{}
 	return &this
 }
 
 // GetDomain returns the Domain field value
-func (o *EmailRevealResponseMentionsInner) GetDomain() string {
+func (o *EmailPageResultsInnerSourcesInner) GetDomain() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -66,7 +66,7 @@ func (o *EmailRevealResponseMentionsInner) GetDomain() string {
 
 // GetDomainOk returns a tuple with the Domain field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetDomainOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetDomainOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -74,12 +74,12 @@ func (o *EmailRevealResponseMentionsInner) GetDomainOk() (*string, bool) {
 }
 
 // SetDomain sets field value
-func (o *EmailRevealResponseMentionsInner) SetDomain(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetDomain(v string) {
 	o.Domain = v
 }
 
 // GetEmail returns the Email field value
-func (o *EmailRevealResponseMentionsInner) GetEmail() string {
+func (o *EmailPageResultsInnerSourcesInner) GetEmail() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -90,7 +90,7 @@ func (o *EmailRevealResponseMentionsInner) GetEmail() string {
 
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetEmailOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetEmailOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -98,12 +98,12 @@ func (o *EmailRevealResponseMentionsInner) GetEmailOk() (*string, bool) {
 }
 
 // SetEmail sets field value
-func (o *EmailRevealResponseMentionsInner) SetEmail(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetEmail(v string) {
 	o.Email = v
 }
 
 // GetFirstSeen returns the FirstSeen field value
-func (o *EmailRevealResponseMentionsInner) GetFirstSeen() string {
+func (o *EmailPageResultsInnerSourcesInner) GetFirstSeen() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -114,7 +114,7 @@ func (o *EmailRevealResponseMentionsInner) GetFirstSeen() string {
 
 // GetFirstSeenOk returns a tuple with the FirstSeen field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetFirstSeenOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetFirstSeenOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -122,12 +122,12 @@ func (o *EmailRevealResponseMentionsInner) GetFirstSeenOk() (*string, bool) {
 }
 
 // SetFirstSeen sets field value
-func (o *EmailRevealResponseMentionsInner) SetFirstSeen(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetFirstSeen(v string) {
 	o.FirstSeen = v
 }
 
 // GetLastSeen returns the LastSeen field value
-func (o *EmailRevealResponseMentionsInner) GetLastSeen() string {
+func (o *EmailPageResultsInnerSourcesInner) GetLastSeen() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -138,7 +138,7 @@ func (o *EmailRevealResponseMentionsInner) GetLastSeen() string {
 
 // GetLastSeenOk returns a tuple with the LastSeen field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetLastSeenOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetLastSeenOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -146,12 +146,12 @@ func (o *EmailRevealResponseMentionsInner) GetLastSeenOk() (*string, bool) {
 }
 
 // SetLastSeen sets field value
-func (o *EmailRevealResponseMentionsInner) SetLastSeen(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetLastSeen(v string) {
 	o.LastSeen = v
 }
 
 // GetSourceType returns the SourceType field value
-func (o *EmailRevealResponseMentionsInner) GetSourceType() string {
+func (o *EmailPageResultsInnerSourcesInner) GetSourceType() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -162,7 +162,7 @@ func (o *EmailRevealResponseMentionsInner) GetSourceType() string {
 
 // GetSourceTypeOk returns a tuple with the SourceType field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetSourceTypeOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetSourceTypeOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -170,12 +170,12 @@ func (o *EmailRevealResponseMentionsInner) GetSourceTypeOk() (*string, bool) {
 }
 
 // SetSourceType sets field value
-func (o *EmailRevealResponseMentionsInner) SetSourceType(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetSourceType(v string) {
 	o.SourceType = v
 }
 
 // GetSourceUrl returns the SourceUrl field value
-func (o *EmailRevealResponseMentionsInner) GetSourceUrl() string {
+func (o *EmailPageResultsInnerSourcesInner) GetSourceUrl() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -186,7 +186,7 @@ func (o *EmailRevealResponseMentionsInner) GetSourceUrl() string {
 
 // GetSourceUrlOk returns a tuple with the SourceUrl field value
 // and a boolean to check if the value has been set.
-func (o *EmailRevealResponseMentionsInner) GetSourceUrlOk() (*string, bool) {
+func (o *EmailPageResultsInnerSourcesInner) GetSourceUrlOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -194,11 +194,11 @@ func (o *EmailRevealResponseMentionsInner) GetSourceUrlOk() (*string, bool) {
 }
 
 // SetSourceUrl sets field value
-func (o *EmailRevealResponseMentionsInner) SetSourceUrl(v string) {
+func (o *EmailPageResultsInnerSourcesInner) SetSourceUrl(v string) {
 	o.SourceUrl = v
 }
 
-func (o EmailRevealResponseMentionsInner) MarshalJSON() ([]byte, error) {
+func (o EmailPageResultsInnerSourcesInner) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -206,7 +206,7 @@ func (o EmailRevealResponseMentionsInner) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o EmailRevealResponseMentionsInner) ToMap() (map[string]interface{}, error) {
+func (o EmailPageResultsInnerSourcesInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["domain"] = o.Domain
 	toSerialize["email"] = o.Email
@@ -222,7 +222,7 @@ func (o EmailRevealResponseMentionsInner) ToMap() (map[string]interface{}, error
 	return toSerialize, nil
 }
 
-func (o *EmailRevealResponseMentionsInner) UnmarshalJSON(data []byte) (err error) {
+func (o *EmailPageResultsInnerSourcesInner) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -249,15 +249,15 @@ func (o *EmailRevealResponseMentionsInner) UnmarshalJSON(data []byte) (err error
 		}
 	}
 
-	varEmailRevealResponseMentionsInner := _EmailRevealResponseMentionsInner{}
+	varEmailPageResultsInnerSourcesInner := _EmailPageResultsInnerSourcesInner{}
 
-	err = json.Unmarshal(data, &varEmailRevealResponseMentionsInner)
+	err = json.Unmarshal(data, &varEmailPageResultsInnerSourcesInner)
 
 	if err != nil {
 		return err
 	}
 
-	*o = EmailRevealResponseMentionsInner(varEmailRevealResponseMentionsInner)
+	*o = EmailPageResultsInnerSourcesInner(varEmailPageResultsInnerSourcesInner)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -274,38 +274,38 @@ func (o *EmailRevealResponseMentionsInner) UnmarshalJSON(data []byte) (err error
 	return err
 }
 
-type NullableEmailRevealResponseMentionsInner struct {
-	value *EmailRevealResponseMentionsInner
+type NullableEmailPageResultsInnerSourcesInner struct {
+	value *EmailPageResultsInnerSourcesInner
 	isSet bool
 }
 
-func (v NullableEmailRevealResponseMentionsInner) Get() *EmailRevealResponseMentionsInner {
+func (v NullableEmailPageResultsInnerSourcesInner) Get() *EmailPageResultsInnerSourcesInner {
 	return v.value
 }
 
-func (v *NullableEmailRevealResponseMentionsInner) Set(val *EmailRevealResponseMentionsInner) {
+func (v *NullableEmailPageResultsInnerSourcesInner) Set(val *EmailPageResultsInnerSourcesInner) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableEmailRevealResponseMentionsInner) IsSet() bool {
+func (v NullableEmailPageResultsInnerSourcesInner) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableEmailRevealResponseMentionsInner) Unset() {
+func (v *NullableEmailPageResultsInnerSourcesInner) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableEmailRevealResponseMentionsInner(val *EmailRevealResponseMentionsInner) *NullableEmailRevealResponseMentionsInner {
-	return &NullableEmailRevealResponseMentionsInner{value: val, isSet: true}
+func NewNullableEmailPageResultsInnerSourcesInner(val *EmailPageResultsInnerSourcesInner) *NullableEmailPageResultsInnerSourcesInner {
+	return &NullableEmailPageResultsInnerSourcesInner{value: val, isSet: true}
 }
 
-func (v NullableEmailRevealResponseMentionsInner) MarshalJSON() ([]byte, error) {
+func (v NullableEmailPageResultsInnerSourcesInner) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableEmailRevealResponseMentionsInner) UnmarshalJSON(src []byte) error {
+func (v *NullableEmailPageResultsInnerSourcesInner) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

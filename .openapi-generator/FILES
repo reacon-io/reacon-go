@@ -94,8 +94,8 @@ model_email_not_found_error.go
 model_email_not_found_error_error.go
 model_email_page.go
 model_email_page_results_inner.go
+model_email_page_results_inner_sources_inner.go
 model_email_reveal_response.go
-model_email_reveal_response_mentions_inner.go
 model_email_reveal_response_profile.go
 model_excel_workbook_inspection_response.go
 model_excel_workbook_inspection_response_inspection.go
@@ -138,7 +138,6 @@ model_insight_role.go
 model_insight_social_profile.go
 model_insight_source.go
 model_insight_started_event.go
-model_insights_required_error.go
 model_insights_response.go
 model_inspect_coda_table_request.go
 model_inspect_excel_workbook_request.go
