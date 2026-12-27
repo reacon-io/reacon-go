@@ -35,6 +35,12 @@ type EmailPageResultsInner struct {
 	Position NullableString `json:"position,omitempty"`
 	Revealed bool `json:"revealed"`
 	Score float32 `json:"score"`
+	// Always an empty list. Use listEmailMentions for the sources.
+	// Deprecated
+	Sources []EmailPageResultsInnerSourcesInner `json:"sources,omitempty"`
+	// Always null.
+	// Deprecated
+	SourcesNextCursor NullableString `json:"sourcesNextCursor,omitempty"`
 	// Known values: VALID, CATCHALL, UNKNOWN, INVALID. Clients preserve future values.
 	Status string `json:"status"`
 	UpdatedAt string `json:"updated_at"`
@@ -573,6 +579,86 @@ func (o *EmailPageResultsInner) SetScore(v float32) {
 	o.Score = v
 }
 
+// GetSources returns the Sources field value if set, zero value otherwise.
+// Deprecated
+func (o *EmailPageResultsInner) GetSources() []EmailPageResultsInnerSourcesInner {
+	if o == nil || IsNil(o.Sources) {
+		var ret []EmailPageResultsInnerSourcesInner
+		return ret
+	}
+	return o.Sources
+}
+
+// GetSourcesOk returns a tuple with the Sources field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *EmailPageResultsInner) GetSourcesOk() ([]EmailPageResultsInnerSourcesInner, bool) {
+	if o == nil || IsNil(o.Sources) {
+		return nil, false
+	}
+	return o.Sources, true
+}
+
+// HasSources returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasSources() bool {
+	if o != nil && !IsNil(o.Sources) {
+		return true
+	}
+
+	return false
+}
+
+// SetSources gets a reference to the given []EmailPageResultsInnerSourcesInner and assigns it to the Sources field.
+// Deprecated
+func (o *EmailPageResultsInner) SetSources(v []EmailPageResultsInnerSourcesInner) {
+	o.Sources = v
+}
+
+// GetSourcesNextCursor returns the SourcesNextCursor field value if set, zero value otherwise (both if not set or set to explicit null).
+// Deprecated
+func (o *EmailPageResultsInner) GetSourcesNextCursor() string {
+	if o == nil || IsNil(o.SourcesNextCursor.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.SourcesNextCursor.Get()
+}
+
+// GetSourcesNextCursorOk returns a tuple with the SourcesNextCursor field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+// Deprecated
+func (o *EmailPageResultsInner) GetSourcesNextCursorOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SourcesNextCursor.Get(), o.SourcesNextCursor.IsSet()
+}
+
+// HasSourcesNextCursor returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasSourcesNextCursor() bool {
+	if o != nil && o.SourcesNextCursor.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetSourcesNextCursor gets a reference to the given NullableString and assigns it to the SourcesNextCursor field.
+// Deprecated
+func (o *EmailPageResultsInner) SetSourcesNextCursor(v string) {
+	o.SourcesNextCursor.Set(&v)
+}
+// SetSourcesNextCursorNil sets the value for SourcesNextCursor to be an explicit nil
+func (o *EmailPageResultsInner) SetSourcesNextCursorNil() {
+	o.SourcesNextCursor.Set(nil)
+}
+
+// UnsetSourcesNextCursor ensures that no value is present for SourcesNextCursor, not even an explicit nil
+func (o *EmailPageResultsInner) UnsetSourcesNextCursor() {
+	o.SourcesNextCursor.Unset()
+}
+
 // GetStatus returns the Status field value
 func (o *EmailPageResultsInner) GetStatus() string {
 	if o == nil {
@@ -662,6 +748,12 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["revealed"] = o.Revealed
 	toSerialize["score"] = o.Score
+	if !IsNil(o.Sources) {
+		toSerialize["sources"] = o.Sources
+	}
+	if o.SourcesNextCursor.IsSet() {
+		toSerialize["sourcesNextCursor"] = o.SourcesNextCursor.Get()
+	}
 	toSerialize["status"] = o.Status
 	toSerialize["updated_at"] = o.UpdatedAt
 
@@ -730,6 +822,8 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "position")
 		delete(additionalProperties, "revealed")
 		delete(additionalProperties, "score")
+		delete(additionalProperties, "sources")
+		delete(additionalProperties, "sourcesNextCursor")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "updated_at")
 		o.AdditionalProperties = additionalProperties
