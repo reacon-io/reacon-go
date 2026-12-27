@@ -40,7 +40,7 @@ type EmailsAPI interface {
 	/*
 	ListEmailMentions List sources mentioning an email
 
-	Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+	Returns a cursor page of source mentions, for an email your team has opened in Web insights this month (GET /v1/insights/{email}). For any other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED. A page holds at most 50 sources. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -55,7 +55,7 @@ type EmailsAPI interface {
 	/*
 	ListEmails List and reveal emails for a domain
 
-	Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+	Lists emails. Revealed emails carry active_sources, the number of distinct pages that showed them recently (currently the last 30 days), or null when unknown. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListEmailsRequest
@@ -69,7 +69,7 @@ type EmailsAPI interface {
 	/*
 	RevealEmail Reveal an email profile
 
-	Reveals an email profile with a bounded list of mentions and may create a team lead. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
+	Reveals an email profile and may create a team lead. active_sources is the number of distinct pages that showed the email recently (currently the last 30 days), or null when unknown. 0 does not mean that there are no sources: we may not have visited those pages again yet; last_seen says when a page last showed the email. The pages themselves, older and imported ones included, are part of Web insights. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -84,7 +84,7 @@ type EmailsAPI interface {
 	/*
 	RevealEmailById Reveal an email profile by ID
 
-	Reveals an email profile by its stable ID with a bounded list of mentions. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
+	Reveals an email profile by its stable ID, with active_sources as in revealEmail. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id
@@ -316,7 +316,7 @@ func (r ApiListEmailMentionsRequest) Execute() (*EmailMentionsPage, *http.Respon
 /*
 ListEmailMentions List sources mentioning an email
 
-Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+Returns a cursor page of source mentions, for an email your team has opened in Web insights this month (GET /v1/insights/{email}). For any other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED. A page holds at most 50 sources. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -440,7 +440,7 @@ func (a *EmailsAPIService) ListEmailMentionsExecute(r ApiListEmailMentionsReques
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
-			var v ApiError
+			var v InsightsRequiredError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -499,7 +499,6 @@ type ApiListEmailsRequest struct {
 	limit *int32
 	offset *int32
 	cursor *string
-	sourcesLimit *int32
 	onlyIfFree *string
 	xReaconCursor *string
 	xReaconLimit *int32
@@ -522,11 +521,6 @@ func (r ApiListEmailsRequest) Offset(offset int32) ApiListEmailsRequest {
 
 func (r ApiListEmailsRequest) Cursor(cursor string) ApiListEmailsRequest {
 	r.cursor = &cursor
-	return r
-}
-
-func (r ApiListEmailsRequest) SourcesLimit(sourcesLimit int32) ApiListEmailsRequest {
-	r.sourcesLimit = &sourcesLimit
 	return r
 }
 
@@ -554,7 +548,7 @@ func (r ApiListEmailsRequest) Execute() (*EmailPage, *http.Response, error) {
 /*
 ListEmails List and reveal emails for a domain
 
-Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+Lists emails. Revealed emails carry active_sources, the number of distinct pages that showed them recently (currently the last 30 days), or null when unknown. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiListEmailsRequest
@@ -599,9 +593,6 @@ func (a *EmailsAPIService) ListEmailsExecute(r ApiListEmailsRequest) (*EmailPage
 	}
 	if r.cursor != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
-	}
-	if r.sourcesLimit != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "sourcesLimit", r.sourcesLimit, "form", "")
 	}
 	if r.onlyIfFree != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "onlyIfFree", r.onlyIfFree, "form", "")
@@ -745,17 +736,12 @@ type ApiRevealEmailRequest struct {
 	ApiService EmailsAPI
 	email string
 	limit *int32
-	xReaconLimit *int32
 }
 
+// Ignored, removed in the next release.
+// Deprecated
 func (r ApiRevealEmailRequest) Limit(limit int32) ApiRevealEmailRequest {
 	r.limit = &limit
-	return r
-}
-
-// Overrides the query limit, then bounded to 1–500.
-func (r ApiRevealEmailRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailRequest {
-	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
@@ -766,7 +752,7 @@ func (r ApiRevealEmailRequest) Execute() (*EmailRevealResponse, *http.Response, 
 /*
 RevealEmail Reveal an email profile
 
-Reveals an email profile with a bounded list of mentions and may create a team lead. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
+Reveals an email profile and may create a team lead. active_sources is the number of distinct pages that showed the email recently (currently the last 30 days), or null when unknown. 0 does not mean that there are no sources: we may not have visited those pages again yet; last_seen says when a page last showed the email. The pages themselves, older and imported ones included, are part of Web insights. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -821,9 +807,6 @@ func (a *EmailsAPIService) RevealEmailExecute(r ApiRevealEmailRequest) (*EmailRe
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.xReaconLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication
@@ -963,17 +946,12 @@ type ApiRevealEmailByIdRequest struct {
 	ApiService EmailsAPI
 	id string
 	limit *int32
-	xReaconLimit *int32
 }
 
+// Ignored, removed in the next release.
+// Deprecated
 func (r ApiRevealEmailByIdRequest) Limit(limit int32) ApiRevealEmailByIdRequest {
 	r.limit = &limit
-	return r
-}
-
-// Overrides the query limit, then bounded to 1–500.
-func (r ApiRevealEmailByIdRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailByIdRequest {
-	r.xReaconLimit = &xReaconLimit
 	return r
 }
 
@@ -984,7 +962,7 @@ func (r ApiRevealEmailByIdRequest) Execute() (*EmailRevealResponse, *http.Respon
 /*
 RevealEmailById Reveal an email profile by ID
 
-Reveals an email profile by its stable ID with a bounded list of mentions. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
+Reveals an email profile by its stable ID, with active_sources as in revealEmail. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id
@@ -1039,9 +1017,6 @@ func (a *EmailsAPIService) RevealEmailByIdExecute(r ApiRevealEmailByIdRequest) (
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.xReaconLimit != nil {
-		parameterAddToHeaderOrQuery(localVarHeaderParams, "x-reacon-limit", r.xReaconLimit, "simple", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication

@@ -20,6 +20,7 @@ var _ MappedNullable = &EmailRevealResponseProfile{}
 
 // EmailRevealResponseProfile struct for EmailRevealResponseProfile
 type EmailRevealResponseProfile struct {
+	ActiveSources NullableInt32 `json:"active_sources,omitempty"`
 	Category NullableString `json:"category,omitempty"`
 	CreatedAt *string `json:"created_at,omitempty"`
 	Domain string `json:"domain"`
@@ -63,6 +64,48 @@ func NewEmailRevealResponseProfile(domain string, email string, firstSeen string
 func NewEmailRevealResponseProfileWithDefaults() *EmailRevealResponseProfile {
 	this := EmailRevealResponseProfile{}
 	return &this
+}
+
+// GetActiveSources returns the ActiveSources field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EmailRevealResponseProfile) GetActiveSources() int32 {
+	if o == nil || IsNil(o.ActiveSources.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ActiveSources.Get()
+}
+
+// GetActiveSourcesOk returns a tuple with the ActiveSources field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EmailRevealResponseProfile) GetActiveSourcesOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ActiveSources.Get(), o.ActiveSources.IsSet()
+}
+
+// HasActiveSources returns a boolean if a field has been set.
+func (o *EmailRevealResponseProfile) HasActiveSources() bool {
+	if o != nil && o.ActiveSources.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetActiveSources gets a reference to the given NullableInt32 and assigns it to the ActiveSources field.
+func (o *EmailRevealResponseProfile) SetActiveSources(v int32) {
+	o.ActiveSources.Set(&v)
+}
+// SetActiveSourcesNil sets the value for ActiveSources to be an explicit nil
+func (o *EmailRevealResponseProfile) SetActiveSourcesNil() {
+	o.ActiveSources.Set(nil)
+}
+
+// UnsetActiveSources ensures that no value is present for ActiveSources, not even an explicit nil
+func (o *EmailRevealResponseProfile) UnsetActiveSources() {
+	o.ActiveSources.Unset()
 }
 
 // GetCategory returns the Category field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -559,6 +602,9 @@ func (o EmailRevealResponseProfile) MarshalJSON() ([]byte, error) {
 
 func (o EmailRevealResponseProfile) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.ActiveSources.IsSet() {
+		toSerialize["active_sources"] = o.ActiveSources.Get()
+	}
 	if o.Category.IsSet() {
 		toSerialize["category"] = o.Category.Get()
 	}
@@ -639,6 +685,7 @@ func (o *EmailRevealResponseProfile) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "active_sources")
 		delete(additionalProperties, "category")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "domain")
