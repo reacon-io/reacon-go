@@ -16934,6 +16934,19 @@ components:
       type: object
     EmailRevealResponse:
       example:
+        mentions:
+        - domain: domain
+          email: email
+          first_seen: first_seen
+          last_seen: last_seen
+          source_type: source_type
+          source_url: source_url
+        - domain: domain
+          email: email
+          first_seen: first_seen
+          last_seen: last_seen
+          source_type: source_type
+          source_url: source_url
         profile:
           active_sources: 0
           category: category
@@ -16952,6 +16965,12 @@ components:
           status: status
           updated_at: updated_at
       properties:
+        mentions:
+          deprecated: true
+          description: "No longer returned, removed in the next release. Use listEmailMentions."
+          items:
+            $ref: "#/components/schemas/EmailRevealResponse_mentions_inner"
+          type: array
         profile:
           $ref: "#/components/schemas/EmailRevealResponse_profile"
       required:
@@ -37819,6 +37838,36 @@ components:
       - score
       - status
       - updated_at
+      type: object
+    EmailRevealResponse_mentions_inner:
+      example:
+        domain: domain
+        email: email
+        first_seen: first_seen
+        last_seen: last_seen
+        source_type: source_type
+        source_url: source_url
+      properties:
+        domain:
+          type: string
+        email:
+          format: email
+          type: string
+        first_seen:
+          type: string
+        last_seen:
+          type: string
+        source_type:
+          type: string
+        source_url:
+          type: string
+      required:
+      - domain
+      - email
+      - first_seen
+      - last_seen
+      - source_type
+      - source_url
       type: object
     EmailRevealResponse_profile:
       example:

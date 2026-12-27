@@ -95,6 +95,7 @@ model_email_not_found_error_error.go
 model_email_page.go
 model_email_page_results_inner.go
 model_email_reveal_response.go
+model_email_reveal_response_mentions_inner.go
 model_email_reveal_response_profile.go
 model_excel_workbook_inspection_response.go
 model_excel_workbook_inspection_response_inspection.go

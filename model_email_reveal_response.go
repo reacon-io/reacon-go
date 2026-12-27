@@ -20,6 +20,9 @@ var _ MappedNullable = &EmailRevealResponse{}
 
 // EmailRevealResponse struct for EmailRevealResponse
 type EmailRevealResponse struct {
+	// No longer returned, removed in the next release. Use listEmailMentions.
+	// Deprecated
+	Mentions []EmailRevealResponseMentionsInner `json:"mentions,omitempty"`
 	Profile EmailRevealResponseProfile `json:"profile"`
 	AdditionalProperties map[string]interface{}
 }
@@ -42,6 +45,41 @@ func NewEmailRevealResponse(profile EmailRevealResponseProfile) *EmailRevealResp
 func NewEmailRevealResponseWithDefaults() *EmailRevealResponse {
 	this := EmailRevealResponse{}
 	return &this
+}
+
+// GetMentions returns the Mentions field value if set, zero value otherwise.
+// Deprecated
+func (o *EmailRevealResponse) GetMentions() []EmailRevealResponseMentionsInner {
+	if o == nil || IsNil(o.Mentions) {
+		var ret []EmailRevealResponseMentionsInner
+		return ret
+	}
+	return o.Mentions
+}
+
+// GetMentionsOk returns a tuple with the Mentions field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// Deprecated
+func (o *EmailRevealResponse) GetMentionsOk() ([]EmailRevealResponseMentionsInner, bool) {
+	if o == nil || IsNil(o.Mentions) {
+		return nil, false
+	}
+	return o.Mentions, true
+}
+
+// HasMentions returns a boolean if a field has been set.
+func (o *EmailRevealResponse) HasMentions() bool {
+	if o != nil && !IsNil(o.Mentions) {
+		return true
+	}
+
+	return false
+}
+
+// SetMentions gets a reference to the given []EmailRevealResponseMentionsInner and assigns it to the Mentions field.
+// Deprecated
+func (o *EmailRevealResponse) SetMentions(v []EmailRevealResponseMentionsInner) {
+	o.Mentions = v
 }
 
 // GetProfile returns the Profile field value
@@ -78,6 +116,9 @@ func (o EmailRevealResponse) MarshalJSON() ([]byte, error) {
 
 func (o EmailRevealResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Mentions) {
+		toSerialize["mentions"] = o.Mentions
+	}
 	toSerialize["profile"] = o.Profile
 
 	for key, value := range o.AdditionalProperties {
@@ -122,6 +163,7 @@ func (o *EmailRevealResponse) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "mentions")
 		delete(additionalProperties, "profile")
 		o.AdditionalProperties = additionalProperties
 	}
