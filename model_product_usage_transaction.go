@@ -22,6 +22,8 @@ var _ MappedNullable = &ProductUsageTransaction{}
 // ProductUsageTransaction struct for ProductUsageTransaction
 type ProductUsageTransaction struct {
 	Amount int32 `json:"amount"`
+	// The amount in halves of a credit; amount rounds it away from zero.
+	AmountExact *float32 `json:"amountExact,omitempty"`
 	Description NullableString `json:"description"`
 	Id string `json:"id"`
 	OccurredAt time.Time `json:"occurredAt"`
@@ -75,6 +77,38 @@ func (o *ProductUsageTransaction) GetAmountOk() (*int32, bool) {
 // SetAmount sets field value
 func (o *ProductUsageTransaction) SetAmount(v int32) {
 	o.Amount = v
+}
+
+// GetAmountExact returns the AmountExact field value if set, zero value otherwise.
+func (o *ProductUsageTransaction) GetAmountExact() float32 {
+	if o == nil || IsNil(o.AmountExact) {
+		var ret float32
+		return ret
+	}
+	return *o.AmountExact
+}
+
+// GetAmountExactOk returns a tuple with the AmountExact field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ProductUsageTransaction) GetAmountExactOk() (*float32, bool) {
+	if o == nil || IsNil(o.AmountExact) {
+		return nil, false
+	}
+	return o.AmountExact, true
+}
+
+// HasAmountExact returns a boolean if a field has been set.
+func (o *ProductUsageTransaction) HasAmountExact() bool {
+	if o != nil && !IsNil(o.AmountExact) {
+		return true
+	}
+
+	return false
+}
+
+// SetAmountExact gets a reference to the given float32 and assigns it to the AmountExact field.
+func (o *ProductUsageTransaction) SetAmountExact(v float32) {
+	o.AmountExact = &v
 }
 
 // GetDescription returns the Description field value
@@ -186,6 +220,9 @@ func (o ProductUsageTransaction) MarshalJSON() ([]byte, error) {
 func (o ProductUsageTransaction) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["amount"] = o.Amount
+	if !IsNil(o.AmountExact) {
+		toSerialize["amountExact"] = o.AmountExact
+	}
 	toSerialize["description"] = o.Description.Get()
 	toSerialize["id"] = o.Id
 	toSerialize["occurredAt"] = o.OccurredAt
@@ -238,6 +275,7 @@ func (o *ProductUsageTransaction) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "amount")
+		delete(additionalProperties, "amountExact")
 		delete(additionalProperties, "description")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "occurredAt")

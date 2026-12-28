@@ -21,6 +21,8 @@ var _ MappedNullable = &ProductAccountInfoOutput{}
 // ProductAccountInfoOutput struct for ProductAccountInfoOutput
 type ProductAccountInfoOutput struct {
 	CreditsAvailable int32 `json:"creditsAvailable"`
+	// Credits left in halves of a credit; creditsAvailable rounds it down.
+	CreditsAvailableExact *float32 `json:"creditsAvailableExact,omitempty"`
 	Id string `json:"id"`
 	Name string `json:"name"`
 	Plan NullableString `json:"plan"`
@@ -74,6 +76,38 @@ func (o *ProductAccountInfoOutput) GetCreditsAvailableOk() (*int32, bool) {
 // SetCreditsAvailable sets field value
 func (o *ProductAccountInfoOutput) SetCreditsAvailable(v int32) {
 	o.CreditsAvailable = v
+}
+
+// GetCreditsAvailableExact returns the CreditsAvailableExact field value if set, zero value otherwise.
+func (o *ProductAccountInfoOutput) GetCreditsAvailableExact() float32 {
+	if o == nil || IsNil(o.CreditsAvailableExact) {
+		var ret float32
+		return ret
+	}
+	return *o.CreditsAvailableExact
+}
+
+// GetCreditsAvailableExactOk returns a tuple with the CreditsAvailableExact field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ProductAccountInfoOutput) GetCreditsAvailableExactOk() (*float32, bool) {
+	if o == nil || IsNil(o.CreditsAvailableExact) {
+		return nil, false
+	}
+	return o.CreditsAvailableExact, true
+}
+
+// HasCreditsAvailableExact returns a boolean if a field has been set.
+func (o *ProductAccountInfoOutput) HasCreditsAvailableExact() bool {
+	if o != nil && !IsNil(o.CreditsAvailableExact) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreditsAvailableExact gets a reference to the given float32 and assigns it to the CreditsAvailableExact field.
+func (o *ProductAccountInfoOutput) SetCreditsAvailableExact(v float32) {
+	o.CreditsAvailableExact = &v
 }
 
 // GetId returns the Id field value
@@ -185,6 +219,9 @@ func (o ProductAccountInfoOutput) MarshalJSON() ([]byte, error) {
 func (o ProductAccountInfoOutput) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["creditsAvailable"] = o.CreditsAvailable
+	if !IsNil(o.CreditsAvailableExact) {
+		toSerialize["creditsAvailableExact"] = o.CreditsAvailableExact
+	}
 	toSerialize["id"] = o.Id
 	toSerialize["name"] = o.Name
 	toSerialize["plan"] = o.Plan.Get()
@@ -237,6 +274,7 @@ func (o *ProductAccountInfoOutput) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "creditsAvailable")
+		delete(additionalProperties, "creditsAvailableExact")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "plan")
