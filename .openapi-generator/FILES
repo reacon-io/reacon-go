@@ -114,6 +114,7 @@ model_hub_spot_configuration_options_response_options.go
 model_hub_spot_configuration_options_response_options_owners_inner.go
 model_hub_spot_configuration_options_response_options_pipelines_inner.go
 model_hub_spot_configuration_options_response_options_pipelines_inner_stages_inner.go
+model_insight_accounts.go
 model_insight_address.go
 model_insight_address_entry.go
 model_insight_attribute.go
@@ -121,6 +122,7 @@ model_insight_error_event.go
 model_insight_evidence.go
 model_insight_final_event.go
 model_insight_geo.go
+model_insight_icon_crop.go
 model_insight_identifier.go
 model_insight_jurisdiction.go
 model_insight_mention.go
@@ -130,7 +132,9 @@ model_insight_mention_insight_event.go
 model_insight_office.go
 model_insight_organization.go
 model_insight_phone.go
+model_insight_platform_account.go
 model_insight_platform_detected_event.go
+model_insight_platform_group.go
 model_insight_platform_progress_event.go
 model_insight_platform_scan.go
 model_insight_platform_scan_event.go
