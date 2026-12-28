@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "family": "go",
   "image": "golang@sha256:a688600ca24f8a4d3ca77f95b0dd40704a9fc787c826660eb7ba0b641b8b175d",
-  "packageVersion": "12.0.0-beta.4",
-  "canonicalVersion": "12.0.0-beta.4",
-  "contractSha256": "8145fa10dcc9c2ad5b2959da392b1379800696d085c05b5f9f0a7e6c368dcef9",
+  "packageVersion": "13.0.0-beta.1",
+  "canonicalVersion": "13.0.0-beta.1",
+  "contractSha256": "7cd2d3f0c50c5a5a4441f4997b1c7dc791f2f7bd0cbd5753b134824ba4bbd348",
   "recordingIndexSha256": "063ea925b10d8c658ad6438e472ac62d1ffa0519b848cfa00f1a13e2d2906279",
   "recordedScenarios": 242,
   "files": {
@@ -16,7 +16,7 @@
     "private-native-cache.mjs": "1e0e1788baba6834edd4cc265569d83e90e26617b2b0ef82702f27f78ca29f68",
     "go.sh": "2ffb882342e585ef6141aa7ed2a485d3de5c671822b591f349d026edc072a499",
     "request-equivalence.mjs": "ce33b1a0c23a8a6c8d02fc3a0a7636b4850de95f363afe52c2ee2f47b92bff7c",
-    "replay-server.mjs": "c80cde2d99c180a32d01089a209f9b82680359cece2aca994638a4286639bf5b",
+    "replay-server.mjs": "9804bb3e8ba3695c10082421dc661495bba6328dbdb20c486b3a2898f9d719fc",
     "stream-server.mjs": "496843028dd6344be418fe99cb52805d99ab790929491dee1ff95368953380ba",
     "recording.go": "b1a039d5ca99f11b8d3b8913c53c0d8be18820560ecc22287e1bd50dbc158252",
     "stream.go": "2e8540decd7ea3780a70ba6e77e1a4599edf5e148a61fe186b60194b61f8d3be",
@@ -25,7 +25,7 @@
     "fixed-origin/http.php": "7dc22dae9bc1312d89163b1bdbb61260af613eaa0c0a73d9a2899b2d23137d2d",
     "fixed-origin/http.rb": "bb70fda61d411eea902ef4a1581a73e5324eaa284daa5ab17993cfe2024396c7",
     "fixed-origin/httpx_fixture.py": "a21d9e7cf4719684bb3d92558f6da0ee020a4d01856453ed930402df1ce20c4f",
-    "fixed-origin/proxy.mjs": "3adfbce107f0ff95bce3ffbbb84174f048f46fab77e7844c9069b1497b5d8a5b"
+    "fixed-origin/proxy.mjs": "8c5f7481fa5e47f2399c343660ec4fa35d1a24cd948c1f0a91b9687fc3af7658"
   },
   "evidence": "reviewed-response-replay-and-synthetic-streaming",
   "publishable": false

@@ -30,6 +30,9 @@ export async function startRecordingServer(cases) {
       assert.deepEqual([...url.searchParams].sort(), Object.entries(record.request.query).map(([k,v])=>[k,String(v)]).sort(), 'SDK query serialization');
       let body = ''; for await (const chunk of request) { body += chunk; assert.ok(body.length < 2*1024*1024); }
       assert.deepEqual(canonicalRequest(body ? JSON.parse(body) : undefined, item.requestEquivalence), canonicalRequest(record.request.body, item.requestEquivalence), 'SDK request body serialization');
+      // The live API answers 415 without a content type and when it comes twice; Node would hide the second one.
+      const types = request.rawHeaders.filter((_, index) => index % 2 === 0 && request.rawHeaders[index].toLowerCase() === 'content-type').length;
+      assert.ok(body ? types === 1 : types <= 1, `SDK sent ${types} Content-Type headers`);
       response.writeHead(record.response.status, record.response.headers);
       response.end(record.response.status===204 ? undefined : typeof record.response.body === 'string' ? record.response.body : JSON.stringify(record.response.body));
       seen.passed = true;

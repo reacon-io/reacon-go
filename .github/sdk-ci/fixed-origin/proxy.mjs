@@ -31,6 +31,12 @@ export async function startFixtureProxy() {
       const route = targets.get(req.socket);
       if (!route || !req.url.startsWith('/')) return req.socket.destroy();
       const { target, agent } = route;
+      // Node keeps only the first Content-Type; the real gateway joins both and the API refuses that with a 415.
+      const names = req.rawHeaders.filter((_, index) => index % 2 === 0).map(name => name.toLowerCase());
+      if (names.filter(name => name === 'content-type').length > 1) {
+        req.resume(); res.writeHead(415, { 'content-type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'SDK sent Content-Type twice', code: 'TEST_DUPLICATE_HEADER' }));
+      }
       const headers = { ...req.headers, host: target.host }; delete headers['proxy-authorization'];
       const backend = httpRequest({ hostname: target.hostname, port: target.port, method: req.method,
         agent, path: target.pathname.replace(/\/$/, '') + req.url, headers }, response => {
