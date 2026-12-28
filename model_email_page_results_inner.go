@@ -32,7 +32,9 @@ type EmailPageResultsInner struct {
 	LastName NullableString `json:"last_name,omitempty"`
 	LastSeen string `json:"last_seen"`
 	Linkedin NullableString `json:"linkedin,omitempty"`
+	LinkedinKnown *bool `json:"linkedin_known,omitempty"`
 	Position NullableString `json:"position,omitempty"`
+	PositionKnown *bool `json:"position_known,omitempty"`
 	Revealed bool `json:"revealed"`
 	Score float32 `json:"score"`
 	// Always an empty list. Use listEmailMentions for the sources.
@@ -489,6 +491,38 @@ func (o *EmailPageResultsInner) UnsetLinkedin() {
 	o.Linkedin.Unset()
 }
 
+// GetLinkedinKnown returns the LinkedinKnown field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetLinkedinKnown() bool {
+	if o == nil || IsNil(o.LinkedinKnown) {
+		var ret bool
+		return ret
+	}
+	return *o.LinkedinKnown
+}
+
+// GetLinkedinKnownOk returns a tuple with the LinkedinKnown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetLinkedinKnownOk() (*bool, bool) {
+	if o == nil || IsNil(o.LinkedinKnown) {
+		return nil, false
+	}
+	return o.LinkedinKnown, true
+}
+
+// HasLinkedinKnown returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasLinkedinKnown() bool {
+	if o != nil && !IsNil(o.LinkedinKnown) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinkedinKnown gets a reference to the given bool and assigns it to the LinkedinKnown field.
+func (o *EmailPageResultsInner) SetLinkedinKnown(v bool) {
+	o.LinkedinKnown = &v
+}
+
 // GetPosition returns the Position field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *EmailPageResultsInner) GetPosition() string {
 	if o == nil || IsNil(o.Position.Get()) {
@@ -529,6 +563,38 @@ func (o *EmailPageResultsInner) SetPositionNil() {
 // UnsetPosition ensures that no value is present for Position, not even an explicit nil
 func (o *EmailPageResultsInner) UnsetPosition() {
 	o.Position.Unset()
+}
+
+// GetPositionKnown returns the PositionKnown field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetPositionKnown() bool {
+	if o == nil || IsNil(o.PositionKnown) {
+		var ret bool
+		return ret
+	}
+	return *o.PositionKnown
+}
+
+// GetPositionKnownOk returns a tuple with the PositionKnown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetPositionKnownOk() (*bool, bool) {
+	if o == nil || IsNil(o.PositionKnown) {
+		return nil, false
+	}
+	return o.PositionKnown, true
+}
+
+// HasPositionKnown returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasPositionKnown() bool {
+	if o != nil && !IsNil(o.PositionKnown) {
+		return true
+	}
+
+	return false
+}
+
+// SetPositionKnown gets a reference to the given bool and assigns it to the PositionKnown field.
+func (o *EmailPageResultsInner) SetPositionKnown(v bool) {
+	o.PositionKnown = &v
 }
 
 // GetRevealed returns the Revealed field value
@@ -743,8 +809,14 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 	if o.Linkedin.IsSet() {
 		toSerialize["linkedin"] = o.Linkedin.Get()
 	}
+	if !IsNil(o.LinkedinKnown) {
+		toSerialize["linkedin_known"] = o.LinkedinKnown
+	}
 	if o.Position.IsSet() {
 		toSerialize["position"] = o.Position.Get()
+	}
+	if !IsNil(o.PositionKnown) {
+		toSerialize["position_known"] = o.PositionKnown
 	}
 	toSerialize["revealed"] = o.Revealed
 	toSerialize["score"] = o.Score
@@ -819,7 +891,9 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "last_name")
 		delete(additionalProperties, "last_seen")
 		delete(additionalProperties, "linkedin")
+		delete(additionalProperties, "linkedin_known")
 		delete(additionalProperties, "position")
+		delete(additionalProperties, "position_known")
 		delete(additionalProperties, "revealed")
 		delete(additionalProperties, "score")
 		delete(additionalProperties, "sources")

@@ -20,8 +20,12 @@ var _ MappedNullable = &EmailPage{}
 
 // EmailPage struct for EmailPage
 type EmailPage struct {
+	// True when the page ends where the free plan does and there are more emails.
+	LimitedByPlan *bool `json:"limitedByPlan,omitempty"`
 	NextCursor NullableString `json:"nextCursor"`
 	Results []EmailPageResultsInner `json:"results"`
+	// Every email known at the domain, whatever this page shows.
+	Total *int32 `json:"total,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -44,6 +48,38 @@ func NewEmailPage(nextCursor NullableString, results []EmailPageResultsInner) *E
 func NewEmailPageWithDefaults() *EmailPage {
 	this := EmailPage{}
 	return &this
+}
+
+// GetLimitedByPlan returns the LimitedByPlan field value if set, zero value otherwise.
+func (o *EmailPage) GetLimitedByPlan() bool {
+	if o == nil || IsNil(o.LimitedByPlan) {
+		var ret bool
+		return ret
+	}
+	return *o.LimitedByPlan
+}
+
+// GetLimitedByPlanOk returns a tuple with the LimitedByPlan field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPage) GetLimitedByPlanOk() (*bool, bool) {
+	if o == nil || IsNil(o.LimitedByPlan) {
+		return nil, false
+	}
+	return o.LimitedByPlan, true
+}
+
+// HasLimitedByPlan returns a boolean if a field has been set.
+func (o *EmailPage) HasLimitedByPlan() bool {
+	if o != nil && !IsNil(o.LimitedByPlan) {
+		return true
+	}
+
+	return false
+}
+
+// SetLimitedByPlan gets a reference to the given bool and assigns it to the LimitedByPlan field.
+func (o *EmailPage) SetLimitedByPlan(v bool) {
+	o.LimitedByPlan = &v
 }
 
 // GetNextCursor returns the NextCursor field value
@@ -96,6 +132,38 @@ func (o *EmailPage) SetResults(v []EmailPageResultsInner) {
 	o.Results = v
 }
 
+// GetTotal returns the Total field value if set, zero value otherwise.
+func (o *EmailPage) GetTotal() int32 {
+	if o == nil || IsNil(o.Total) {
+		var ret int32
+		return ret
+	}
+	return *o.Total
+}
+
+// GetTotalOk returns a tuple with the Total field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPage) GetTotalOk() (*int32, bool) {
+	if o == nil || IsNil(o.Total) {
+		return nil, false
+	}
+	return o.Total, true
+}
+
+// HasTotal returns a boolean if a field has been set.
+func (o *EmailPage) HasTotal() bool {
+	if o != nil && !IsNil(o.Total) {
+		return true
+	}
+
+	return false
+}
+
+// SetTotal gets a reference to the given int32 and assigns it to the Total field.
+func (o *EmailPage) SetTotal(v int32) {
+	o.Total = &v
+}
+
 func (o EmailPage) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -106,8 +174,14 @@ func (o EmailPage) MarshalJSON() ([]byte, error) {
 
 func (o EmailPage) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.LimitedByPlan) {
+		toSerialize["limitedByPlan"] = o.LimitedByPlan
+	}
 	toSerialize["nextCursor"] = o.NextCursor.Get()
 	toSerialize["results"] = o.Results
+	if !IsNil(o.Total) {
+		toSerialize["total"] = o.Total
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -152,8 +226,10 @@ func (o *EmailPage) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "limitedByPlan")
 		delete(additionalProperties, "nextCursor")
 		delete(additionalProperties, "results")
+		delete(additionalProperties, "total")
 		o.AdditionalProperties = additionalProperties
 	}
 
