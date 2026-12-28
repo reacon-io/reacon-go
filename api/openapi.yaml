@@ -1192,11 +1192,14 @@ paths:
         \ copy of the page, never from a new visit, hides other email addresses, and\
         \ is absent when no copy is stored. error is a fixed sentence, set when the\
         \ stored copy could not be read just now. insight is optional and currently\
-        \ not produced. JSON returns the aggregate. Accept: text/event-stream selects\
-        \ events discriminated by kind; final carries response and error is terminal.\
-        \ mention_error is an item failure and does not terminate the stream. This\
-        \ executes work despite using GET; do not retry or reconnect automatically.\
-        \ Stream disconnection does not imply that backend work has been cancelled."
+        \ not produced. platforms names the platforms with an account for this address;\
+        \ accounts, when present, describes them for display (name, group, brand colour,\
+        \ website, logo domain), and a platform without a description is only in platforms.\
+        \ JSON returns the aggregate. Accept: text/event-stream selects events discriminated\
+        \ by kind; final carries response and error is terminal. mention_error is\
+        \ an item failure and does not terminate the stream. This executes work despite\
+        \ using GET; do not retry or reconnect automatically. Stream disconnection\
+        \ does not imply that backend work has been cancelled."
       operationId: getEmailInsights
       parameters:
       - explode: false
@@ -17302,6 +17305,58 @@ components:
       required:
       - options
       type: object
+    InsightAccounts:
+      additionalProperties: true
+      example:
+        groups:
+        - color: color
+          description: description
+          icon: icon
+          key: key
+          name: name
+        - color: color
+          description: description
+          icon: icon
+          key: key
+          name: name
+        items:
+        - color: color
+          group: group
+          iconCrop:
+            x: 0.8008281904610115
+            "y": 6.027456183070403
+            zoom: 1.4658129805029452
+          iconDomain: iconDomain
+          iconVersion: 5
+          name: name
+          note: note
+          platform: platform
+          website: website
+        - color: color
+          group: group
+          iconCrop:
+            x: 0.8008281904610115
+            "y": 6.027456183070403
+            zoom: 1.4658129805029452
+          iconDomain: iconDomain
+          iconVersion: 5
+          name: name
+          note: note
+          platform: platform
+          website: website
+      properties:
+        groups:
+          items:
+            $ref: "#/components/schemas/InsightPlatformGroup"
+          type: array
+        items:
+          items:
+            $ref: "#/components/schemas/InsightPlatformAccount"
+          type: array
+      required:
+      - groups
+      - items
+      type: object
     InsightAddress:
       additionalProperties: true
       example:
@@ -17313,8 +17368,8 @@ components:
         countryCode: countryCode
         formatted: formatted
         geo:
-          lat: 0.8008281904610115
-          lon: 6.027456183070403
+          lat: 5.637376656633329
+          lon: 2.3021358869347655
         postalCode: postalCode
         region: region
         street1: street1
@@ -17355,8 +17410,8 @@ components:
           countryCode: countryCode
           formatted: formatted
           geo:
-            lat: 0.8008281904610115
-            lon: 6.027456183070403
+            lat: 5.637376656633329
+            lon: 2.3021358869347655
           postalCode: postalCode
           region: region
           street1: street1
@@ -17457,13 +17512,31 @@ components:
     InsightGeo:
       additionalProperties: true
       example:
-        lat: 0.8008281904610115
-        lon: 6.027456183070403
+        lat: 5.637376656633329
+        lon: 2.3021358869347655
       properties:
         lat:
           type: number
         lon:
           type: number
+      type: object
+    InsightIconCrop:
+      additionalProperties: true
+      example:
+        x: 0.8008281904610115
+        "y": 6.027456183070403
+        zoom: 1.4658129805029452
+      properties:
+        x:
+          type: number
+        "y":
+          type: number
+        zoom:
+          type: number
+      required:
+      - x
+      - "y"
+      - zoom
       type: object
     InsightIdentifier:
       additionalProperties: true
@@ -17601,8 +17674,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 0.8008281904610115
-                  lon: 6.027456183070403
+                  lat: 5.637376656633329
+                  lon: 2.3021358869347655
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17618,8 +17691,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 0.8008281904610115
-                  lon: 6.027456183070403
+                  lat: 5.637376656633329
+                  lon: 2.3021358869347655
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17688,8 +17761,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 0.8008281904610115
-                  lon: 6.027456183070403
+                  lat: 5.637376656633329
+                  lon: 2.3021358869347655
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17705,8 +17778,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 0.8008281904610115
-                  lon: 6.027456183070403
+                  lat: 5.637376656633329
+                  lon: 2.3021358869347655
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17805,8 +17878,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 0.8008281904610115
-              lon: 6.027456183070403
+              lat: 5.637376656633329
+              lon: 2.3021358869347655
             postalCode: postalCode
             region: region
             street1: street1
@@ -17978,8 +18051,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 0.8008281904610115
-              lon: 6.027456183070403
+              lat: 5.637376656633329
+              lon: 2.3021358869347655
             postalCode: postalCode
             region: region
             street1: street1
@@ -17995,8 +18068,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 0.8008281904610115
-              lon: 6.027456183070403
+              lat: 5.637376656633329
+              lon: 2.3021358869347655
             postalCode: postalCode
             region: region
             street1: street1
@@ -18157,11 +18230,53 @@ components:
       required:
       - number
       type: object
+    InsightPlatformAccount:
+      additionalProperties: true
+      example:
+        color: color
+        group: group
+        iconCrop:
+          x: 0.8008281904610115
+          "y": 6.027456183070403
+          zoom: 1.4658129805029452
+        iconDomain: iconDomain
+        iconVersion: 5
+        name: name
+        note: note
+        platform: platform
+        website: website
+      properties:
+        color:
+          type: string
+        group:
+          type: string
+        iconCrop:
+          $ref: "#/components/schemas/InsightIconCrop"
+        iconDomain:
+          type: string
+        iconVersion:
+          type: integer
+        name:
+          type: string
+        note:
+          type: string
+        platform:
+          type: string
+        website:
+          type: string
+      required:
+      - name
+      - platform
+      type: object
     InsightPlatformDetectedEvent:
       additionalProperties: true
       properties:
+        account:
+          $ref: "#/components/schemas/InsightPlatformAccount"
         email:
           type: string
+        group:
+          $ref: "#/components/schemas/InsightPlatformGroup"
         kind:
           description: "Known values: platform_detected. Clients preserve future values."
           type: string
@@ -18173,6 +18288,31 @@ components:
       - email
       - kind
       - platform
+      type: object
+    InsightPlatformGroup:
+      additionalProperties: true
+      example:
+        color: color
+        description: description
+        icon: icon
+        key: key
+        name: name
+      properties:
+        color:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        key:
+          type: string
+        name:
+          type: string
+      required:
+      - color
+      - icon
+      - key
+      - name
       type: object
     InsightPlatformProgressEvent:
       additionalProperties: true
@@ -18195,7 +18335,7 @@ components:
       additionalProperties: true
       example:
         hasFailures: true
-        progress: 1.4658129805029452
+        progress: 7.061401241503109
         reason: reason
         status: status
       properties:
@@ -18298,6 +18438,43 @@ components:
     InsightsResponse:
       additionalProperties: true
       example:
+        accounts:
+          groups:
+          - color: color
+            description: description
+            icon: icon
+            key: key
+            name: name
+          - color: color
+            description: description
+            icon: icon
+            key: key
+            name: name
+          items:
+          - color: color
+            group: group
+            iconCrop:
+              x: 0.8008281904610115
+              "y": 6.027456183070403
+              zoom: 1.4658129805029452
+            iconDomain: iconDomain
+            iconVersion: 5
+            name: name
+            note: note
+            platform: platform
+            website: website
+          - color: color
+            group: group
+            iconCrop:
+              x: 0.8008281904610115
+              "y": 6.027456183070403
+              zoom: 1.4658129805029452
+            iconDomain: iconDomain
+            iconVersion: 5
+            name: name
+            note: note
+            platform: platform
+            website: website
         email: email
         mentions:
         - domain: domain
@@ -18374,8 +18551,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18391,8 +18568,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18461,8 +18638,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18478,8 +18655,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18578,8 +18755,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -18705,8 +18882,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18722,8 +18899,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18792,8 +18969,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18809,8 +18986,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 0.8008281904610115
-                    lon: 6.027456183070403
+                    lat: 5.637376656633329
+                    lon: 2.3021358869347655
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18909,8 +19086,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -18967,10 +19144,12 @@ components:
         - platforms
         platformScan:
           hasFailures: true
-          progress: 1.4658129805029452
+          progress: 7.061401241503109
           reason: reason
           status: status
       properties:
+        accounts:
+          $ref: "#/components/schemas/InsightAccounts"
         email:
           type: string
         mentions:
@@ -32021,8 +32200,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -32038,8 +32217,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -32108,8 +32287,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -32125,8 +32304,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 0.8008281904610115
-                lon: 6.027456183070403
+                lat: 5.637376656633329
+                lon: 2.3021358869347655
               postalCode: postalCode
               region: region
               street1: street1
@@ -32225,8 +32404,8 @@ components:
           countryCode: countryCode
           formatted: formatted
           geo:
-            lat: 0.8008281904610115
-            lon: 6.027456183070403
+            lat: 5.637376656633329
+            lon: 2.3021358869347655
           postalCode: postalCode
           region: region
           street1: street1

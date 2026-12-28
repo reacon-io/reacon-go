@@ -20,6 +20,7 @@ var _ MappedNullable = &InsightsResponse{}
 
 // InsightsResponse struct for InsightsResponse
 type InsightsResponse struct {
+	Accounts *InsightAccounts `json:"accounts,omitempty"`
 	Email string `json:"email"`
 	Mentions []InsightMention `json:"mentions"`
 	Platforms []string `json:"platforms"`
@@ -48,6 +49,38 @@ func NewInsightsResponse(email string, mentions []InsightMention, platforms []st
 func NewInsightsResponseWithDefaults() *InsightsResponse {
 	this := InsightsResponse{}
 	return &this
+}
+
+// GetAccounts returns the Accounts field value if set, zero value otherwise.
+func (o *InsightsResponse) GetAccounts() InsightAccounts {
+	if o == nil || IsNil(o.Accounts) {
+		var ret InsightAccounts
+		return ret
+	}
+	return *o.Accounts
+}
+
+// GetAccountsOk returns a tuple with the Accounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightsResponse) GetAccountsOk() (*InsightAccounts, bool) {
+	if o == nil || IsNil(o.Accounts) {
+		return nil, false
+	}
+	return o.Accounts, true
+}
+
+// HasAccounts returns a boolean if a field has been set.
+func (o *InsightsResponse) HasAccounts() bool {
+	if o != nil && !IsNil(o.Accounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccounts gets a reference to the given InsightAccounts and assigns it to the Accounts field.
+func (o *InsightsResponse) SetAccounts(v InsightAccounts) {
+	o.Accounts = &v
 }
 
 // GetEmail returns the Email field value
@@ -156,6 +189,9 @@ func (o InsightsResponse) MarshalJSON() ([]byte, error) {
 
 func (o InsightsResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Accounts) {
+		toSerialize["accounts"] = o.Accounts
+	}
 	toSerialize["email"] = o.Email
 	toSerialize["mentions"] = o.Mentions
 	toSerialize["platforms"] = o.Platforms
@@ -206,6 +242,7 @@ func (o *InsightsResponse) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "mentions")
 		delete(additionalProperties, "platforms")
