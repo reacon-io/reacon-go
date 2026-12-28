@@ -20,7 +20,9 @@ var _ MappedNullable = &InsightPlatformDetectedEvent{}
 
 // InsightPlatformDetectedEvent struct for InsightPlatformDetectedEvent
 type InsightPlatformDetectedEvent struct {
+	Account *InsightPlatformAccount `json:"account,omitempty"`
 	Email string `json:"email"`
+	Group *InsightPlatformGroup `json:"group,omitempty"`
 	// Known values: platform_detected. Clients preserve future values.
 	Kind string `json:"kind"`
 	Platform string `json:"platform"`
@@ -49,6 +51,38 @@ func NewInsightPlatformDetectedEventWithDefaults() *InsightPlatformDetectedEvent
 	return &this
 }
 
+// GetAccount returns the Account field value if set, zero value otherwise.
+func (o *InsightPlatformDetectedEvent) GetAccount() InsightPlatformAccount {
+	if o == nil || IsNil(o.Account) {
+		var ret InsightPlatformAccount
+		return ret
+	}
+	return *o.Account
+}
+
+// GetAccountOk returns a tuple with the Account field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightPlatformDetectedEvent) GetAccountOk() (*InsightPlatformAccount, bool) {
+	if o == nil || IsNil(o.Account) {
+		return nil, false
+	}
+	return o.Account, true
+}
+
+// HasAccount returns a boolean if a field has been set.
+func (o *InsightPlatformDetectedEvent) HasAccount() bool {
+	if o != nil && !IsNil(o.Account) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccount gets a reference to the given InsightPlatformAccount and assigns it to the Account field.
+func (o *InsightPlatformDetectedEvent) SetAccount(v InsightPlatformAccount) {
+	o.Account = &v
+}
+
 // GetEmail returns the Email field value
 func (o *InsightPlatformDetectedEvent) GetEmail() string {
 	if o == nil {
@@ -71,6 +105,38 @@ func (o *InsightPlatformDetectedEvent) GetEmailOk() (*string, bool) {
 // SetEmail sets field value
 func (o *InsightPlatformDetectedEvent) SetEmail(v string) {
 	o.Email = v
+}
+
+// GetGroup returns the Group field value if set, zero value otherwise.
+func (o *InsightPlatformDetectedEvent) GetGroup() InsightPlatformGroup {
+	if o == nil || IsNil(o.Group) {
+		var ret InsightPlatformGroup
+		return ret
+	}
+	return *o.Group
+}
+
+// GetGroupOk returns a tuple with the Group field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightPlatformDetectedEvent) GetGroupOk() (*InsightPlatformGroup, bool) {
+	if o == nil || IsNil(o.Group) {
+		return nil, false
+	}
+	return o.Group, true
+}
+
+// HasGroup returns a boolean if a field has been set.
+func (o *InsightPlatformDetectedEvent) HasGroup() bool {
+	if o != nil && !IsNil(o.Group) {
+		return true
+	}
+
+	return false
+}
+
+// SetGroup gets a reference to the given InsightPlatformGroup and assigns it to the Group field.
+func (o *InsightPlatformDetectedEvent) SetGroup(v InsightPlatformGroup) {
+	o.Group = &v
 }
 
 // GetKind returns the Kind field value
@@ -131,7 +197,13 @@ func (o InsightPlatformDetectedEvent) MarshalJSON() ([]byte, error) {
 
 func (o InsightPlatformDetectedEvent) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Account) {
+		toSerialize["account"] = o.Account
+	}
 	toSerialize["email"] = o.Email
+	if !IsNil(o.Group) {
+		toSerialize["group"] = o.Group
+	}
 	toSerialize["kind"] = o.Kind
 	toSerialize["platform"] = o.Platform
 
@@ -179,7 +251,9 @@ func (o *InsightPlatformDetectedEvent) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "account")
 		delete(additionalProperties, "email")
+		delete(additionalProperties, "group")
 		delete(additionalProperties, "kind")
 		delete(additionalProperties, "platform")
 		o.AdditionalProperties = additionalProperties
