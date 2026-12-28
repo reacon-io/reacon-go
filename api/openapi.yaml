@@ -476,21 +476,24 @@ paths:
         \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
         \ the number of distinct pages that showed it recently (currently the last\
         \ 30 days), or null when unknown. Until your team reveals an email, email,\
-        \ last_name, full_name, position and linkedin are null; first_name and category\
-        \ stay. position_known and linkedin_known say whether a job title and a LinkedIn\
-        \ profile are known. The free plan lists only the first emails of a domain,\
-        \ the same ones it can reveal: nextCursor is null at that point, a larger\
-        \ limit is cut there, and a cursor or an offset after it answers 403 with\
-        \ code FREE_TIER_LIMITATION. total is the number of emails known at the domain,\
-        \ and limitedByPlan is true when the page ends at that point and there are\
-        \ more. Listing is free; revealing an email costs credits. onlyIfFree is deprecated\
-        \ and ignored. HTTP 402 is deprecated here and no longer sent. At least 15\
-        \ requests per second and 500 per minute are accepted per API key. On a domain\
-        \ with a very large number of people, a search that takes too long answers\
-        \ 503 with code SEARCH_BUSY and Retry-After. The nextCursor value is null\
-        \ at the end. A cursor that is no longer valid answers 400 with code INVALID_CURSOR:\
-        \ start again without a cursor. X-Reacon-Cursor overrides cursor; when both\
-        \ limits are present, the smaller limit applies."
+        \ last_name, full_name, position and linkedin are null; category stays; first_name\
+        \ stays unless it could be a last name or an address, then it is null. position_known\
+        \ and linkedin_known say whether a job title and a LinkedIn profile are known.\
+        \ The free plan lists only the first emails of a domain, the same ones it\
+        \ can reveal: nextCursor is null at that point, a larger limit is cut there,\
+        \ and a cursor or an offset after it answers 403 with code FREE_TIER_LIMITATION.\
+        \ Without a running paid plan or paid credits, the person who owns the API\
+        \ key may first have to verify a phone number: then the answer is 403 with\
+        \ code PHONE_VERIFICATION_REQUIRED. total is the number of emails known at\
+        \ the domain, and limitedByPlan is true when the page ends at that point and\
+        \ there are more. Listing is free; revealing an email costs credits. onlyIfFree\
+        \ is deprecated and ignored. HTTP 402 is deprecated here and no longer sent.\
+        \ At least 15 requests per second and 500 per minute are accepted per API\
+        \ key. On a domain with a very large number of people, a search that takes\
+        \ too long answers 503 with code SEARCH_BUSY and Retry-After. The nextCursor\
+        \ value is null at the end. A cursor that is no longer valid answers 400 with\
+        \ code INVALID_CURSOR: start again without a cursor. X-Reacon-Cursor overrides\
+        \ cursor; when both limits are present, the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -708,8 +711,12 @@ paths:
         \ an empty list, use listEmailMentions. May spend credits despite using GET.\
         \ On the free plan, an email at a domain with a very large number of people\
         \ can answer 503 with code SEARCH_BUSY and Retry-After: nothing was charged.\
-        \ A 404 uses a nested error object. Do not automatically retry an interrupted\
-        \ request."
+        \ A 404 uses a nested error object. Without a running paid plan or paid credits,\
+        \ the person who owns the API key may first have to verify a phone number:\
+        \ then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and nothing\
+        \ is charged. When the credits of a running plan are used up, the 402 answer\
+        \ says when its period ends (planEndsAt) and whether it renews (planRenews).\
+        \ Do not automatically retry an interrupted request."
       operationId: revealEmail
       parameters:
       - description: "Accepted and ignored: a reveal no longer carries sources."
@@ -927,8 +934,8 @@ paths:
     get:
       description: "Reveals an email profile by its stable ID, with active_sources\
         \ and the always empty, deprecated mentions as in revealEmail, and the same\
-        \ 503. May spend credits and create a lead. A 404 uses a nested error object.\
-        \ Do not automatically retry."
+        \ 503. May spend credits and create a lead, and refuses as revealEmail does.\
+        \ A 404 uses a nested error object. Do not automatically retry."
       operationId: revealEmailById
       parameters:
       - description: "Accepted and ignored: a reveal no longer carries sources."
@@ -1168,24 +1175,28 @@ paths:
         \ not. An answer with a mention or a platform also gives your team the sources\
         \ of that email (listEmailMentions) for the rest of the month, and for at\
         \ least 24 hours. With fewer than 10 credits left, or over a member credit\
-        \ limit, the answer is 402, before the search starts. A request with a read\
-        \ token must also carry the query value price, the number of credits its page\
-        \ shows: any other number, or none, is answered with 409 and nothing is charged;\
-        \ with an API key it is ignored. If the search fails, the answer is 503 or\
-        \ an error event and the credits are given back; in the rare case that they\
-        \ cannot be, the message says that opening the email again is free. Each mention\
-        \ is a page that showed the email: lastSeen is the last time we saw it there\
-        \ (UTC), emailMoved is true when the last check of the page no longer found\
-        \ it, and excerpt holds the lines around the email as plain text. excerpt\
-        \ comes from our stored copy of the page, never from a new visit, hides other\
-        \ email addresses, and is absent when no copy is stored. error is a fixed\
-        \ sentence, set when the stored copy could not be read just now. insight is\
-        \ optional and currently not produced. JSON returns the aggregate. Accept:\
-        \ text/event-stream selects events discriminated by kind; final carries response\
-        \ and error is terminal. mention_error is an item failure and does not terminate\
-        \ the stream. This executes work despite using GET; do not retry or reconnect\
-        \ automatically. Stream disconnection does not imply that backend work has\
-        \ been cancelled."
+        \ limit, the answer is 402, before the search starts. When the credits of\
+        \ a running plan are used up, the 402 answer says when its period ends (planEndsAt)\
+        \ and whether it renews (planRenews). Without a running paid plan or paid\
+        \ credits, the person who owns the API key may first have to verify a phone\
+        \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and\
+        \ nothing is charged. A request with a read token must also carry the query\
+        \ value price, the number of credits its page shows: any other number, or\
+        \ none, is answered with 409 and nothing is charged; with an API key it is\
+        \ ignored. If the search fails, the answer is 503 or an error event and the\
+        \ credits are given back; in the rare case that they cannot be, the message\
+        \ says that opening the email again is free. Each mention is a page that showed\
+        \ the email: lastSeen is the last time we saw it there (UTC), emailMoved is\
+        \ true when the last check of the page no longer found it, and excerpt holds\
+        \ the lines around the email as plain text. excerpt comes from our stored\
+        \ copy of the page, never from a new visit, hides other email addresses, and\
+        \ is absent when no copy is stored. error is a fixed sentence, set when the\
+        \ stored copy could not be read just now. insight is optional and currently\
+        \ not produced. JSON returns the aggregate. Accept: text/event-stream selects\
+        \ events discriminated by kind; final carries response and error is terminal.\
+        \ mention_error is an item failure and does not terminate the stream. This\
+        \ executes work despite using GET; do not retry or reconnect automatically.\
+        \ Stream disconnection does not imply that backend work has been cancelled."
       operationId: getEmailInsights
       parameters:
       - explode: false
@@ -1914,8 +1925,11 @@ paths:
         \ input or an unfinished execution returns HTTP 409. The SDK does not automatically\
         \ retry this dispatcher. Tool scopes describe the shared integration/MCP catalog;\
         \ this HTTP endpoint uses team API-key authentication and team-access checks.\
-        \ Missing database resources can currently surface as HTTP 500. See each tool\
-        \ for output and pagination semantics."
+        \ A resource that does not exist or belongs to another team is refused with\
+        \ HTTP 400 and a code that names it, for example LEAD_NOT_FOUND, LEAD_LIST_NOT_FOUND\
+        \ or TRACKED_COMPANY_NOT_FOUND; both cases look the same. Renaming a lead\
+        \ list to a name that is already taken returns HTTP 409 with LEAD_LIST_NAME_ALREADY_EXISTS.\
+        \ New codes can be added. See each tool for output and pagination semantics."
       operationId: executeProductTool
       parameters:
       - explode: false
@@ -2306,9 +2320,12 @@ paths:
           title: Delete lead
         lead_enrich:
           catalogScope: product:write
-          description: Fill deterministic missing lead fields without overwriting
-            supplied values. Fills SQL-null fields from existing email enrichment;
-            empty strings are not replaced.
+          description: "Fill missing lead fields without overwriting supplied values.\
+            \ Name, title and LinkedIn are filled only for an email the team has revealed.\
+            \ Fills SQL-null fields from existing email enrichment; empty strings\
+            \ are not replaced. Name, position and LinkedIn are filled only when the\
+            \ team has revealed the email, in any month; the verification status and\
+            \ confidence score always are."
           execution:
             $ref: "#/components/schemas/ProductLeadEnrichExecution"
           input:
@@ -2737,9 +2754,9 @@ paths:
           title: List team members
         usage:
           catalogScope: account:read
-          description: "Return current workspace credit usage. creditsUsed sums negative\
-            \ credit transactions over all retained history; requests counts credit\
-            \ transactions, not HTTP requests."
+          description: "Return current workspace credit usage. creditsUsed sums the\
+            \ credits spent over all retained history, less those that went back;\
+            \ requests counts credit transactions, not HTTP requests."
           execution:
             $ref: "#/components/schemas/ProductUsageExecution"
           input:
@@ -32365,6 +32382,11 @@ components:
       properties:
         creditsAvailable:
           type: integer
+        creditsAvailableExact:
+          description: Credits left in halves of a credit; creditsAvailable rounds
+            it down.
+          multipleOf: 0.5
+          type: number
         id:
           format: uuid
           type: string
@@ -35914,8 +35936,17 @@ components:
       properties:
         creditsAvailable:
           type: integer
+        creditsAvailableExact:
+          description: Credits left in halves of a credit; creditsAvailable rounds
+            it down.
+          multipleOf: 0.5
+          type: number
         creditsUsed:
           type: integer
+        creditsUsedExact:
+          description: Credits used in halves of a credit; creditsUsed rounds it up.
+          multipleOf: 0.5
+          type: number
         nextExpiration:
           format: date-time
           nullable: true
@@ -35932,6 +35963,11 @@ components:
       properties:
         amount:
           type: integer
+        amountExact:
+          description: The amount in halves of a credit; amount rounds it away from
+            zero.
+          multipleOf: 0.5
+          type: number
         description:
           nullable: true
           type: string

@@ -22,7 +22,11 @@ var _ MappedNullable = &ProductUsageOutput{}
 // ProductUsageOutput struct for ProductUsageOutput
 type ProductUsageOutput struct {
 	CreditsAvailable int32 `json:"creditsAvailable"`
+	// Credits left in halves of a credit; creditsAvailable rounds it down.
+	CreditsAvailableExact *float32 `json:"creditsAvailableExact,omitempty"`
 	CreditsUsed int32 `json:"creditsUsed"`
+	// Credits used in halves of a credit; creditsUsed rounds it up.
+	CreditsUsedExact *float32 `json:"creditsUsedExact,omitempty"`
 	NextExpiration NullableTime `json:"nextExpiration"`
 	Requests int32 `json:"requests"`
 	AdditionalProperties map[string]interface{}
@@ -75,6 +79,38 @@ func (o *ProductUsageOutput) SetCreditsAvailable(v int32) {
 	o.CreditsAvailable = v
 }
 
+// GetCreditsAvailableExact returns the CreditsAvailableExact field value if set, zero value otherwise.
+func (o *ProductUsageOutput) GetCreditsAvailableExact() float32 {
+	if o == nil || IsNil(o.CreditsAvailableExact) {
+		var ret float32
+		return ret
+	}
+	return *o.CreditsAvailableExact
+}
+
+// GetCreditsAvailableExactOk returns a tuple with the CreditsAvailableExact field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ProductUsageOutput) GetCreditsAvailableExactOk() (*float32, bool) {
+	if o == nil || IsNil(o.CreditsAvailableExact) {
+		return nil, false
+	}
+	return o.CreditsAvailableExact, true
+}
+
+// HasCreditsAvailableExact returns a boolean if a field has been set.
+func (o *ProductUsageOutput) HasCreditsAvailableExact() bool {
+	if o != nil && !IsNil(o.CreditsAvailableExact) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreditsAvailableExact gets a reference to the given float32 and assigns it to the CreditsAvailableExact field.
+func (o *ProductUsageOutput) SetCreditsAvailableExact(v float32) {
+	o.CreditsAvailableExact = &v
+}
+
 // GetCreditsUsed returns the CreditsUsed field value
 func (o *ProductUsageOutput) GetCreditsUsed() int32 {
 	if o == nil {
@@ -97,6 +133,38 @@ func (o *ProductUsageOutput) GetCreditsUsedOk() (*int32, bool) {
 // SetCreditsUsed sets field value
 func (o *ProductUsageOutput) SetCreditsUsed(v int32) {
 	o.CreditsUsed = v
+}
+
+// GetCreditsUsedExact returns the CreditsUsedExact field value if set, zero value otherwise.
+func (o *ProductUsageOutput) GetCreditsUsedExact() float32 {
+	if o == nil || IsNil(o.CreditsUsedExact) {
+		var ret float32
+		return ret
+	}
+	return *o.CreditsUsedExact
+}
+
+// GetCreditsUsedExactOk returns a tuple with the CreditsUsedExact field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ProductUsageOutput) GetCreditsUsedExactOk() (*float32, bool) {
+	if o == nil || IsNil(o.CreditsUsedExact) {
+		return nil, false
+	}
+	return o.CreditsUsedExact, true
+}
+
+// HasCreditsUsedExact returns a boolean if a field has been set.
+func (o *ProductUsageOutput) HasCreditsUsedExact() bool {
+	if o != nil && !IsNil(o.CreditsUsedExact) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreditsUsedExact gets a reference to the given float32 and assigns it to the CreditsUsedExact field.
+func (o *ProductUsageOutput) SetCreditsUsedExact(v float32) {
+	o.CreditsUsedExact = &v
 }
 
 // GetNextExpiration returns the NextExpiration field value
@@ -160,7 +228,13 @@ func (o ProductUsageOutput) MarshalJSON() ([]byte, error) {
 func (o ProductUsageOutput) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["creditsAvailable"] = o.CreditsAvailable
+	if !IsNil(o.CreditsAvailableExact) {
+		toSerialize["creditsAvailableExact"] = o.CreditsAvailableExact
+	}
 	toSerialize["creditsUsed"] = o.CreditsUsed
+	if !IsNil(o.CreditsUsedExact) {
+		toSerialize["creditsUsedExact"] = o.CreditsUsedExact
+	}
 	toSerialize["nextExpiration"] = o.NextExpiration.Get()
 	toSerialize["requests"] = o.Requests
 
@@ -210,7 +284,9 @@ func (o *ProductUsageOutput) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "creditsAvailable")
+		delete(additionalProperties, "creditsAvailableExact")
 		delete(additionalProperties, "creditsUsed")
+		delete(additionalProperties, "creditsUsedExact")
 		delete(additionalProperties, "nextExpiration")
 		delete(additionalProperties, "requests")
 		o.AdditionalProperties = additionalProperties
