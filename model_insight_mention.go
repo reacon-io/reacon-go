@@ -23,6 +23,7 @@ type InsightMention struct {
 	Domain string `json:"domain"`
 	EmailMoved bool `json:"emailMoved"`
 	Error *string `json:"error,omitempty"`
+	Excerpt *string `json:"excerpt,omitempty"`
 	FirstSeen string `json:"firstSeen"`
 	Insight *PersonInsight `json:"insight,omitempty"`
 	LastSeen string `json:"lastSeen"`
@@ -134,6 +135,38 @@ func (o *InsightMention) HasError() bool {
 // SetError gets a reference to the given string and assigns it to the Error field.
 func (o *InsightMention) SetError(v string) {
 	o.Error = &v
+}
+
+// GetExcerpt returns the Excerpt field value if set, zero value otherwise.
+func (o *InsightMention) GetExcerpt() string {
+	if o == nil || IsNil(o.Excerpt) {
+		var ret string
+		return ret
+	}
+	return *o.Excerpt
+}
+
+// GetExcerptOk returns a tuple with the Excerpt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightMention) GetExcerptOk() (*string, bool) {
+	if o == nil || IsNil(o.Excerpt) {
+		return nil, false
+	}
+	return o.Excerpt, true
+}
+
+// HasExcerpt returns a boolean if a field has been set.
+func (o *InsightMention) HasExcerpt() bool {
+	if o != nil && !IsNil(o.Excerpt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExcerpt gets a reference to the given string and assigns it to the Excerpt field.
+func (o *InsightMention) SetExcerpt(v string) {
+	o.Excerpt = &v
 }
 
 // GetFirstSeen returns the FirstSeen field value
@@ -279,6 +312,9 @@ func (o InsightMention) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+	if !IsNil(o.Excerpt) {
+		toSerialize["excerpt"] = o.Excerpt
+	}
 	toSerialize["firstSeen"] = o.FirstSeen
 	if !IsNil(o.Insight) {
 		toSerialize["insight"] = o.Insight
@@ -337,6 +373,7 @@ func (o *InsightMention) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "domain")
 		delete(additionalProperties, "emailMoved")
 		delete(additionalProperties, "error")
+		delete(additionalProperties, "excerpt")
 		delete(additionalProperties, "firstSeen")
 		delete(additionalProperties, "insight")
 		delete(additionalProperties, "lastSeen")

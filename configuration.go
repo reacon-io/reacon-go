@@ -83,7 +83,7 @@ type Configuration struct {
 	UserAgent        string            `json:"userAgent,omitempty"`
 	Debug            bool              `json:"debug,omitempty"`
 	HTTPClient       *http.Client
-	// Total JSON/CSV deadline including body reads. Zero defaults to 30 seconds.
+	// Total JSON/CSV deadline including body reads. Zero defaults to 30 seconds, and to 90 for GetEmailInsights.
 	RequestTimeout time.Duration
 }
 
@@ -91,7 +91,7 @@ type Configuration struct {
 func NewConfiguration() *Configuration {
 	cfg := &Configuration{
 		DefaultHeader:    make(map[string]string),
-		UserAgent:        "OpenAPI-Generator/11.0.0-beta.2/go",
+		UserAgent:        "OpenAPI-Generator/12.0.0-beta.4/go",
 		Debug:            false,
 
 	}

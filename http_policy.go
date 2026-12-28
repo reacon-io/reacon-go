@@ -11,6 +11,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"regexp"
 	"net/http/httptrace"
 	"strings"
 	"sync"
@@ -23,6 +24,9 @@ import (
 var ErrRequestReplayBlocked = errors.New("Reacon blocked automatic request replay")
 
 type requestTimeoutKey struct{}
+
+// A Web insights search can take about 50 seconds; every other call keeps 30.
+var insightsPath = regexp.MustCompile(`^/v1/insights/[^/]+$`)
 
 // WithRequestTimeout sets a per-request total network deadline. An earlier
 // parent context deadline always wins. Values must be greater than zero.
@@ -153,6 +157,9 @@ func (c *APIClient) requestWithPolicy(request *http.Request) (*http.Response, er
 	timeout := c.cfg.RequestTimeout
 	if timeout == 0 {
 		timeout = 30 * time.Second
+		if insightsPath.MatchString(request.URL.EscapedPath()) {
+			timeout = 90 * time.Second
+		}
 	}
 	if override, ok := request.Context().Value(requestTimeoutKey{}).(time.Duration); ok {
 		timeout = override

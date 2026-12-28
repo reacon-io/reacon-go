@@ -23,9 +23,9 @@ import (
 type InsightsAPI interface {
 
 	/*
-	GetEmailInsights Extract insights associated with an email
+	GetEmailInsights Find the pages and platforms that show an email
 
-	Costs 1 credit, the price of a reveal: once per team, email and calendar month (UTC), and nothing when your team already revealed or opened the email this month. It works for any address, known to us or not. A search that fails as a whole costs nothing. Without credits the answer is 402; if they run out while a stream runs, it ends with an error event. Extracts page mentions and platform findings. JSON returns the aggregate. Accept: text/event-stream selects events discriminated by kind; final carries response and error is terminal. mention_error is an item failure and does not terminate the stream. This executes extraction work despite using GET; do not retry or reconnect automatically. Stream disconnection does not imply that backend work has been cancelled.
+	Costs 10 credits, once per team, email and calendar month (UTC): opening the same email again this month is free. It includes the reveal of the email; an earlier reveal does not lower the price. Nothing is charged when nothing is found: the credits are kept only when the answer has at least one mention or platform. It works for any address, known to us or not. An answer with a mention or a platform also gives your team the sources of that email (listEmailMentions) for the rest of the month, and for at least 24 hours. With fewer than 10 credits left, or over a member credit limit, the answer is 402, before the search starts. A request with a read token must also carry the query value price, the number of credits its page shows: any other number, or none, is answered with 409 and nothing is charged; with an API key it is ignored. If the search fails, the answer is 503 or an error event and the credits are given back; in the rare case that they cannot be, the message says that opening the email again is free. Each mention is a page that showed the email: lastSeen is the last time we saw it there (UTC), emailMoved is true when the last check of the page no longer found it, and excerpt holds the lines around the email as plain text. excerpt comes from our stored copy of the page, never from a new visit, hides other email addresses, and is absent when no copy is stored. error is a fixed sentence, set when the stored copy could not be read just now. insight is optional and currently not produced. JSON returns the aggregate. Accept: text/event-stream selects events discriminated by kind; final carries response and error is terminal. mention_error is an item failure and does not terminate the stream. This executes work despite using GET; do not retry or reconnect automatically. Stream disconnection does not imply that backend work has been cancelled.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -52,9 +52,9 @@ func (r ApiGetEmailInsightsRequest) Execute() (*InsightsResponse, *http.Response
 }
 
 /*
-GetEmailInsights Extract insights associated with an email
+GetEmailInsights Find the pages and platforms that show an email
 
-Costs 1 credit, the price of a reveal: once per team, email and calendar month (UTC), and nothing when your team already revealed or opened the email this month. It works for any address, known to us or not. A search that fails as a whole costs nothing. Without credits the answer is 402; if they run out while a stream runs, it ends with an error event. Extracts page mentions and platform findings. JSON returns the aggregate. Accept: text/event-stream selects events discriminated by kind; final carries response and error is terminal. mention_error is an item failure and does not terminate the stream. This executes extraction work despite using GET; do not retry or reconnect automatically. Stream disconnection does not imply that backend work has been cancelled.
+Costs 10 credits, once per team, email and calendar month (UTC): opening the same email again this month is free. It includes the reveal of the email; an earlier reveal does not lower the price. Nothing is charged when nothing is found: the credits are kept only when the answer has at least one mention or platform. It works for any address, known to us or not. An answer with a mention or a platform also gives your team the sources of that email (listEmailMentions) for the rest of the month, and for at least 24 hours. With fewer than 10 credits left, or over a member credit limit, the answer is 402, before the search starts. A request with a read token must also carry the query value price, the number of credits its page shows: any other number, or none, is answered with 409 and nothing is charged; with an API key it is ignored. If the search fails, the answer is 503 or an error event and the credits are given back; in the rare case that they cannot be, the message says that opening the email again is free. Each mention is a page that showed the email: lastSeen is the last time we saw it there (UTC), emailMoved is true when the last check of the page no longer found it, and excerpt holds the lines around the email as plain text. excerpt comes from our stored copy of the page, never from a new visit, hides other email addresses, and is absent when no copy is stored. error is a fixed sentence, set when the stored copy could not be read just now. insight is optional and currently not produced. JSON returns the aggregate. Accept: text/event-stream selects events discriminated by kind; final carries response and error is terminal. mention_error is an item failure and does not terminate the stream. This executes work despite using GET; do not retry or reconnect automatically. Stream disconnection does not imply that backend work has been cancelled.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -187,6 +187,17 @@ func (a *InsightsAPIService) GetEmailInsightsExecute(r ApiGetEmailInsightsReques
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 429 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -199,6 +210,17 @@ func (a *InsightsAPIService) GetEmailInsightsExecute(r ApiGetEmailInsightsReques
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

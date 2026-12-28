@@ -472,10 +472,25 @@ paths:
       x-reacon-service: public-api
   /v1/emails:
     get:
-      description: "Lists emails and optional sources. This request may consume credits\
-        \ even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor\
-        \ overrides cursor; when both limits are present, the smaller limit applies.\
-        \ Do not automatically retry a failed or interrupted request."
+      description: "Lists emails. sources is deprecated and always empty, and sourcesLimit\
+        \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
+        \ the number of distinct pages that showed it recently (currently the last\
+        \ 30 days), or null when unknown. Until your team reveals an email, email,\
+        \ last_name, full_name, position and linkedin are null; first_name and category\
+        \ stay. position_known and linkedin_known say whether a job title and a LinkedIn\
+        \ profile are known. The free plan lists only the first emails of a domain,\
+        \ the same ones it can reveal: nextCursor is null at that point, a larger\
+        \ limit is cut there, and a cursor or an offset after it answers 403 with\
+        \ code FREE_TIER_LIMITATION. total is the number of emails known at the domain,\
+        \ and limitedByPlan is true when the page ends at that point and there are\
+        \ more. Listing is free; revealing an email costs credits. onlyIfFree is deprecated\
+        \ and ignored. HTTP 402 is deprecated here and no longer sent. At least 15\
+        \ requests per second and 500 per minute are accepted per API key. On a domain\
+        \ with a very large number of people, a search that takes too long answers\
+        \ 503 with code SEARCH_BUSY and Retry-After. The nextCursor value is null\
+        \ at the end. A cursor that is no longer valid answers 400 with code INVALID_CURSOR:\
+        \ start again without a cursor. X-Reacon-Cursor overrides cursor; when both\
+        \ limits are present, the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -509,11 +524,13 @@ paths:
         schema:
           type: string
         style: form
-      - explode: true
+      - description: "Accepted and ignored: this list no longer carries sources."
+        explode: true
         in: query
         name: sourcesLimit
         required: false
         schema:
+          deprecated: true
           maximum: 50
           minimum: 1
           type: integer
@@ -571,6 +588,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 402 error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 403 error
         "429":
           content:
             application/json:
@@ -583,6 +606,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -592,16 +621,16 @@ paths:
             proxy returns non-JSON content.
       security:
       - ApiKey: []
-      summary: List and reveal emails for a domain
+      summary: List emails for a domain
       tags:
       - Emails
-      x-reacon-billable: true
+      x-reacon-billable: false
       x-reacon-pagination:
         items: results
         requestCursor: cursor
         responseCursor: nextCursor
         type: cursor
-      x-reacon-replay-safe: false
+      x-reacon-replay-safe: true
       x-reacon-service: public-api
   /v1/emails/{email}:
     delete:
@@ -670,16 +699,26 @@ paths:
       x-reacon-replay-safe: false
       x-reacon-service: public-api
     get:
-      description: Reveals an email profile with a bounded list of mentions and may
-        create a team lead. May spend credits despite using GET. A 404 uses a nested
-        error object. Do not automatically retry an interrupted request.
+      description: "Reveals an email profile and may create a team lead. active_sources\
+        \ is the number of distinct pages that showed the email recently (currently\
+        \ the last 30 days), or null when unknown. 0 does not mean that there are\
+        \ no sources: we may not have visited those pages again yet; last_seen says\
+        \ when a page last showed the email. The pages themselves, older and imported\
+        \ ones included, are part of Web insights: mentions is deprecated and always\
+        \ an empty list, use listEmailMentions. May spend credits despite using GET.\
+        \ On the free plan, an email at a domain with a very large number of people\
+        \ can answer 503 with code SEARCH_BUSY and Retry-After: nothing was charged.\
+        \ A 404 uses a nested error object. Do not automatically retry an interrupted\
+        \ request."
       operationId: revealEmail
       parameters:
-      - explode: true
+      - description: "Accepted and ignored: a reveal no longer carries sources."
+        explode: true
         in: query
         name: limit
         required: false
         schema:
+          deprecated: true
           maximum: 500
           minimum: 1
           type: integer
@@ -692,7 +731,8 @@ paths:
           format: email
           type: string
         style: simple
-      - description: "Overrides the query limit, then bounded to 1–500."
+      - deprecated: true
+        description: "Accepted and ignored: a reveal no longer carries sources."
         explode: false
         in: header
         name: x-reacon-limit
@@ -751,6 +791,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -768,9 +814,14 @@ paths:
       x-reacon-service: public-api
   /v1/emails/{email}/mentions:
     get:
-      description: Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit
-        override query values. A full page can carry a cursor even if the next page
-        is empty; continue until nextCursor is null.
+      description: "Returns a cursor page of source mentions, for an email your team\
+        \ has opened in Web insights this month (GET /v1/insights/{email}). For any\
+        \ other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED\
+        \ and insightsUrl, the page that opens it. A page holds at most 50 sources:\
+        \ a higher limit is accepted and answered with 50, so follow nextCursor to\
+        \ read them all. X-Reacon-Cursor and X-Reacon-Limit override query values.\
+        \ A full page can carry a cursor even if the next page is empty; continue\
+        \ until nextCursor is null."
       operationId: listEmailMentions
       parameters:
       - explode: true
@@ -874,16 +925,19 @@ paths:
       x-reacon-service: public-api
   /v1/emails/id/{id}:
     get:
-      description: Reveals an email profile by its stable ID with a bounded list of
-        mentions. May spend credits and create a lead. A 404 uses a nested error object.
-        Do not automatically retry.
+      description: "Reveals an email profile by its stable ID, with active_sources\
+        \ and the always empty, deprecated mentions as in revealEmail, and the same\
+        \ 503. May spend credits and create a lead. A 404 uses a nested error object.\
+        \ Do not automatically retry."
       operationId: revealEmailById
       parameters:
-      - explode: true
+      - description: "Accepted and ignored: a reveal no longer carries sources."
+        explode: true
         in: query
         name: limit
         required: false
         schema:
+          deprecated: true
           maximum: 500
           minimum: 1
           type: integer
@@ -895,7 +949,8 @@ paths:
         schema:
           type: string
         style: simple
-      - description: "Overrides the query limit, then bounded to 1–500."
+      - deprecated: true
+        description: "Accepted and ignored: a reveal no longer carries sources."
         explode: false
         in: header
         name: x-reacon-limit
@@ -954,6 +1009,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -1099,17 +1160,32 @@ paths:
       x-reacon-service: public-api
   /v1/insights/{email}:
     get:
-      description: "Costs 1 credit, the price of a reveal: once per team, email and\
-        \ calendar month (UTC), and nothing when your team already revealed or opened\
-        \ the email this month. It works for any address, known to us or not. A search\
-        \ that fails as a whole costs nothing. Without credits the answer is 402;\
-        \ if they run out while a stream runs, it ends with an error event. Extracts\
-        \ page mentions and platform findings. JSON returns the aggregate. Accept:\
+      description: "Costs 10 credits, once per team, email and calendar month (UTC):\
+        \ opening the same email again this month is free. It includes the reveal\
+        \ of the email; an earlier reveal does not lower the price. Nothing is charged\
+        \ when nothing is found: the credits are kept only when the answer has at\
+        \ least one mention or platform. It works for any address, known to us or\
+        \ not. An answer with a mention or a platform also gives your team the sources\
+        \ of that email (listEmailMentions) for the rest of the month, and for at\
+        \ least 24 hours. With fewer than 10 credits left, or over a member credit\
+        \ limit, the answer is 402, before the search starts. A request with a read\
+        \ token must also carry the query value price, the number of credits its page\
+        \ shows: any other number, or none, is answered with 409 and nothing is charged;\
+        \ with an API key it is ignored. If the search fails, the answer is 503 or\
+        \ an error event and the credits are given back; in the rare case that they\
+        \ cannot be, the message says that opening the email again is free. Each mention\
+        \ is a page that showed the email: lastSeen is the last time we saw it there\
+        \ (UTC), emailMoved is true when the last check of the page no longer found\
+        \ it, and excerpt holds the lines around the email as plain text. excerpt\
+        \ comes from our stored copy of the page, never from a new visit, hides other\
+        \ email addresses, and is absent when no copy is stored. error is a fixed\
+        \ sentence, set when the stored copy could not be read just now. insight is\
+        \ optional and currently not produced. JSON returns the aggregate. Accept:\
         \ text/event-stream selects events discriminated by kind; final carries response\
         \ and error is terminal. mention_error is an item failure and does not terminate\
-        \ the stream. This executes extraction work despite using GET; do not retry\
-        \ or reconnect automatically. Stream disconnection does not imply that backend\
-        \ work has been cancelled."
+        \ the stream. This executes work despite using GET; do not retry or reconnect\
+        \ automatically. Stream disconnection does not imply that backend work has\
+        \ been cancelled."
       operationId: getEmailInsights
       parameters:
       - explode: false
@@ -1151,6 +1227,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 403 error
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 409 error
         "429":
           content:
             application/json:
@@ -1163,6 +1245,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -1172,7 +1260,7 @@ paths:
             proxy returns non-JSON content.
       security:
       - ApiKey: []
-      summary: Extract insights associated with an email
+      summary: Find the pages and platforms that show an email
       tags:
       - Insights
       x-reacon-billable: true
@@ -16869,9 +16957,11 @@ components:
       type: object
     EmailPage:
       example:
+        limitedByPlan: true
         nextCursor: nextCursor
         results:
-        - category: category
+        - active_sources: 0
+          category: category
           created_at: created_at
           domain: domain
           email: email
@@ -16882,9 +16972,11 @@ components:
           last_name: last_name
           last_seen: last_seen
           linkedin: linkedin
+          linkedin_known: true
           position: position
+          position_known: true
           revealed: true
-          score: 0.8008281904610115
+          score: 6.027456183070403
           sources:
           - domain: domain
             email: email
@@ -16901,7 +16993,8 @@ components:
           sourcesNextCursor: sourcesNextCursor
           status: status
           updated_at: updated_at
-        - category: category
+        - active_sources: 0
+          category: category
           created_at: created_at
           domain: domain
           email: email
@@ -16912,9 +17005,11 @@ components:
           last_name: last_name
           last_seen: last_seen
           linkedin: linkedin
+          linkedin_known: true
           position: position
+          position_known: true
           revealed: true
-          score: 0.8008281904610115
+          score: 6.027456183070403
           sources:
           - domain: domain
             email: email
@@ -16931,7 +17026,12 @@ components:
           sourcesNextCursor: sourcesNextCursor
           status: status
           updated_at: updated_at
+        total: 1
       properties:
+        limitedByPlan:
+          description: True when the page ends where the free plan does and there
+            are more emails.
+          type: boolean
         nextCursor:
           nullable: true
           type: string
@@ -16939,6 +17039,9 @@ components:
           items:
             $ref: "#/components/schemas/EmailPage_results_inner"
           type: array
+        total:
+          description: "Every email known at the domain, whatever this page shows."
+          type: integer
       required:
       - nextCursor
       - results
@@ -16959,6 +17062,7 @@ components:
           source_type: source_type
           source_url: source_url
         profile:
+          active_sources: 0
           category: category
           created_at: created_at
           domain: domain
@@ -16971,11 +17075,13 @@ components:
           last_seen: last_seen
           linkedin: linkedin
           position: position
-          score: 0.8008281904610115
+          score: 6.027456183070403
           status: status
           updated_at: updated_at
       properties:
         mentions:
+          deprecated: true
+          description: Always an empty list. Use listEmailMentions for the sources.
           items:
             $ref: "#/components/schemas/EmailPage_results_inner_sources_inner"
           type: array
@@ -17407,6 +17513,7 @@ components:
         domain: domain
         emailMoved: true
         error: error
+        excerpt: excerpt
         firstSeen: firstSeen
         insight:
           aka:
@@ -17741,6 +17848,8 @@ components:
           type: boolean
         error:
           type: string
+        excerpt:
+          type: string
         firstSeen:
           type: string
         insight:
@@ -17788,6 +17897,10 @@ components:
           type: string
         emailMoved:
           type: boolean
+        excerpt:
+          type: string
+        firstSeen:
+          type: string
         index:
           type: integer
         kind:
@@ -17795,6 +17908,8 @@ components:
           type: string
           x-extensible-enum:
           - mention_extracted
+        lastSeen:
+          type: string
         sourceType:
           type: string
         sourceUrl:
@@ -17805,8 +17920,10 @@ components:
       - domain
       - email
       - emailMoved
+      - firstSeen
       - index
       - kind
+      - lastSeen
       - sourceType
       - sourceUrl
       - total
@@ -18169,6 +18286,7 @@ components:
         - domain: domain
           emailMoved: true
           error: error
+          excerpt: excerpt
           firstSeen: firstSeen
           insight:
             aka:
@@ -18499,6 +18617,7 @@ components:
         - domain: domain
           emailMoved: true
           error: error
+          excerpt: excerpt
           firstSeen: firstSeen
           insight:
             aka:
@@ -37769,6 +37888,7 @@ components:
       type: object
     EmailPage_results_inner:
       example:
+        active_sources: 0
         category: category
         created_at: created_at
         domain: domain
@@ -37780,9 +37900,11 @@ components:
         last_name: last_name
         last_seen: last_seen
         linkedin: linkedin
+        linkedin_known: true
         position: position
+        position_known: true
         revealed: true
-        score: 0.8008281904610115
+        score: 6.027456183070403
         sources:
         - domain: domain
           email: email
@@ -37800,6 +37922,9 @@ components:
         status: status
         updated_at: updated_at
       properties:
+        active_sources:
+          nullable: true
+          type: integer
         category:
           nullable: true
           type: string
@@ -37829,18 +37954,26 @@ components:
         linkedin:
           nullable: true
           type: string
+        linkedin_known:
+          type: boolean
         position:
           nullable: true
           type: string
+        position_known:
+          type: boolean
         revealed:
           type: boolean
         score:
           type: number
         sources:
+          deprecated: true
+          description: Always an empty list. Use listEmailMentions for the sources.
           items:
             $ref: "#/components/schemas/EmailPage_results_inner_sources_inner"
           type: array
         sourcesNextCursor:
+          deprecated: true
+          description: Always null.
           nullable: true
           type: string
         status:
@@ -37867,6 +38000,7 @@ components:
       type: object
     EmailRevealResponse_profile:
       example:
+        active_sources: 0
         category: category
         created_at: created_at
         domain: domain
@@ -37879,10 +38013,13 @@ components:
         last_seen: last_seen
         linkedin: linkedin
         position: position
-        score: 0.8008281904610115
+        score: 6.027456183070403
         status: status
         updated_at: updated_at
       properties:
+        active_sources:
+          nullable: true
+          type: integer
         category:
           nullable: true
           type: string

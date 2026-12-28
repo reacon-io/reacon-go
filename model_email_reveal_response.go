@@ -20,6 +20,8 @@ var _ MappedNullable = &EmailRevealResponse{}
 
 // EmailRevealResponse struct for EmailRevealResponse
 type EmailRevealResponse struct {
+	// Always an empty list. Use listEmailMentions for the sources.
+	// Deprecated
 	Mentions []EmailPageResultsInnerSourcesInner `json:"mentions"`
 	Profile EmailRevealResponseProfile `json:"profile"`
 	AdditionalProperties map[string]interface{}
@@ -47,6 +49,7 @@ func NewEmailRevealResponseWithDefaults() *EmailRevealResponse {
 }
 
 // GetMentions returns the Mentions field value
+// Deprecated
 func (o *EmailRevealResponse) GetMentions() []EmailPageResultsInnerSourcesInner {
 	if o == nil {
 		var ret []EmailPageResultsInnerSourcesInner
@@ -58,6 +61,7 @@ func (o *EmailRevealResponse) GetMentions() []EmailPageResultsInnerSourcesInner 
 
 // GetMentionsOk returns a tuple with the Mentions field value
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *EmailRevealResponse) GetMentionsOk() ([]EmailPageResultsInnerSourcesInner, bool) {
 	if o == nil {
 		return nil, false
@@ -66,6 +70,7 @@ func (o *EmailRevealResponse) GetMentionsOk() ([]EmailPageResultsInnerSourcesInn
 }
 
 // SetMentions sets field value
+// Deprecated
 func (o *EmailRevealResponse) SetMentions(v []EmailPageResultsInnerSourcesInner) {
 	o.Mentions = v
 }

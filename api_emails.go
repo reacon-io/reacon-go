@@ -40,7 +40,7 @@ type EmailsAPI interface {
 	/*
 	ListEmailMentions List sources mentioning an email
 
-	Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+	Returns a cursor page of source mentions, for an email your team has opened in Web insights this month (GET /v1/insights/{email}). For any other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED and insightsUrl, the page that opens it. A page holds at most 50 sources: a higher limit is accepted and answered with 50, so follow nextCursor to read them all. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -53,9 +53,9 @@ type EmailsAPI interface {
 	ListEmailMentionsExecute(r ApiListEmailMentionsRequest) (*EmailMentionsPage, *http.Response, error)
 
 	/*
-	ListEmails List and reveal emails for a domain
+	ListEmails List emails for a domain
 
-	Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+	Lists emails. sources is deprecated and always empty, and sourcesLimit is ignored: use listEmailMentions for the sources. Every email carries active_sources, the number of distinct pages that showed it recently (currently the last 30 days), or null when unknown. Until your team reveals an email, email, last_name, full_name, position and linkedin are null; first_name and category stay. position_known and linkedin_known say whether a job title and a LinkedIn profile are known. The free plan lists only the first emails of a domain, the same ones it can reveal: nextCursor is null at that point, a larger limit is cut there, and a cursor or an offset after it answers 403 with code FREE_TIER_LIMITATION. total is the number of emails known at the domain, and limitedByPlan is true when the page ends at that point and there are more. Listing is free; revealing an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is deprecated here and no longer sent. At least 15 requests per second and 500 per minute are accepted per API key. On a domain with a very large number of people, a search that takes too long answers 503 with code SEARCH_BUSY and Retry-After. The nextCursor value is null at the end. A cursor that is no longer valid answers 400 with code INVALID_CURSOR: start again without a cursor. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListEmailsRequest
@@ -69,7 +69,7 @@ type EmailsAPI interface {
 	/*
 	RevealEmail Reveal an email profile
 
-	Reveals an email profile with a bounded list of mentions and may create a team lead. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
+	Reveals an email profile and may create a team lead. active_sources is the number of distinct pages that showed the email recently (currently the last 30 days), or null when unknown. 0 does not mean that there are no sources: we may not have visited those pages again yet; last_seen says when a page last showed the email. The pages themselves, older and imported ones included, are part of Web insights: mentions is deprecated and always an empty list, use listEmailMentions. May spend credits despite using GET. On the free plan, an email at a domain with a very large number of people can answer 503 with code SEARCH_BUSY and Retry-After: nothing was charged. A 404 uses a nested error object. Do not automatically retry an interrupted request.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param email
@@ -84,7 +84,7 @@ type EmailsAPI interface {
 	/*
 	RevealEmailById Reveal an email profile by ID
 
-	Reveals an email profile by its stable ID with a bounded list of mentions. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
+	Reveals an email profile by its stable ID, with active_sources and the always empty, deprecated mentions as in revealEmail, and the same 503. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id
@@ -316,7 +316,7 @@ func (r ApiListEmailMentionsRequest) Execute() (*EmailMentionsPage, *http.Respon
 /*
 ListEmailMentions List sources mentioning an email
 
-Returns a cursor page of source mentions. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
+Returns a cursor page of source mentions, for an email your team has opened in Web insights this month (GET /v1/insights/{email}). For any other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED and insightsUrl, the page that opens it. A page holds at most 50 sources: a higher limit is accepted and answered with 50, so follow nextCursor to read them all. X-Reacon-Cursor and X-Reacon-Limit override query values. A full page can carry a cursor even if the next page is empty; continue until nextCursor is null.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -525,6 +525,7 @@ func (r ApiListEmailsRequest) Cursor(cursor string) ApiListEmailsRequest {
 	return r
 }
 
+// Accepted and ignored: this list no longer carries sources.
 func (r ApiListEmailsRequest) SourcesLimit(sourcesLimit int32) ApiListEmailsRequest {
 	r.sourcesLimit = &sourcesLimit
 	return r
@@ -552,9 +553,9 @@ func (r ApiListEmailsRequest) Execute() (*EmailPage, *http.Response, error) {
 }
 
 /*
-ListEmails List and reveal emails for a domain
+ListEmails List emails for a domain
 
-Lists emails and optional sources. This request may consume credits even though it uses GET. The nextCursor value is null at the end. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies. Do not automatically retry a failed or interrupted request.
+Lists emails. sources is deprecated and always empty, and sourcesLimit is ignored: use listEmailMentions for the sources. Every email carries active_sources, the number of distinct pages that showed it recently (currently the last 30 days), or null when unknown. Until your team reveals an email, email, last_name, full_name, position and linkedin are null; first_name and category stay. position_known and linkedin_known say whether a job title and a LinkedIn profile are known. The free plan lists only the first emails of a domain, the same ones it can reveal: nextCursor is null at that point, a larger limit is cut there, and a cursor or an offset after it answers 403 with code FREE_TIER_LIMITATION. total is the number of emails known at the domain, and limitedByPlan is true when the page ends at that point and there are more. Listing is free; revealing an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is deprecated here and no longer sent. At least 15 requests per second and 500 per minute are accepted per API key. On a domain with a very large number of people, a search that takes too long answers 503 with code SEARCH_BUSY and Retry-After. The nextCursor value is null at the end. A cursor that is no longer valid answers 400 with code INVALID_CURSOR: start again without a cursor. X-Reacon-Cursor overrides cursor; when both limits are present, the smaller limit applies.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiListEmailsRequest
@@ -698,6 +699,17 @@ func (a *EmailsAPIService) ListEmailsExecute(r ApiListEmailsRequest) (*EmailPage
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 429 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -710,6 +722,17 @@ func (a *EmailsAPIService) ListEmailsExecute(r ApiListEmailsRequest) (*EmailPage
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -748,12 +771,14 @@ type ApiRevealEmailRequest struct {
 	xReaconLimit *int32
 }
 
+// Accepted and ignored: a reveal no longer carries sources.
 func (r ApiRevealEmailRequest) Limit(limit int32) ApiRevealEmailRequest {
 	r.limit = &limit
 	return r
 }
 
-// Overrides the query limit, then bounded to 1–500.
+// Accepted and ignored: a reveal no longer carries sources.
+// Deprecated
 func (r ApiRevealEmailRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailRequest {
 	r.xReaconLimit = &xReaconLimit
 	return r
@@ -766,7 +791,7 @@ func (r ApiRevealEmailRequest) Execute() (*EmailRevealResponse, *http.Response, 
 /*
 RevealEmail Reveal an email profile
 
-Reveals an email profile with a bounded list of mentions and may create a team lead. May spend credits despite using GET. A 404 uses a nested error object. Do not automatically retry an interrupted request.
+Reveals an email profile and may create a team lead. active_sources is the number of distinct pages that showed the email recently (currently the last 30 days), or null when unknown. 0 does not mean that there are no sources: we may not have visited those pages again yet; last_seen says when a page last showed the email. The pages themselves, older and imported ones included, are part of Web insights: mentions is deprecated and always an empty list, use listEmailMentions. May spend credits despite using GET. On the free plan, an email at a domain with a very large number of people can answer 503 with code SEARCH_BUSY and Retry-After: nothing was charged. A 404 uses a nested error object. Do not automatically retry an interrupted request.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param email
@@ -938,6 +963,17 @@ func (a *EmailsAPIService) RevealEmailExecute(r ApiRevealEmailRequest) (*EmailRe
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -966,12 +1002,14 @@ type ApiRevealEmailByIdRequest struct {
 	xReaconLimit *int32
 }
 
+// Accepted and ignored: a reveal no longer carries sources.
 func (r ApiRevealEmailByIdRequest) Limit(limit int32) ApiRevealEmailByIdRequest {
 	r.limit = &limit
 	return r
 }
 
-// Overrides the query limit, then bounded to 1–500.
+// Accepted and ignored: a reveal no longer carries sources.
+// Deprecated
 func (r ApiRevealEmailByIdRequest) XReaconLimit(xReaconLimit int32) ApiRevealEmailByIdRequest {
 	r.xReaconLimit = &xReaconLimit
 	return r
@@ -984,7 +1022,7 @@ func (r ApiRevealEmailByIdRequest) Execute() (*EmailRevealResponse, *http.Respon
 /*
 RevealEmailById Reveal an email profile by ID
 
-Reveals an email profile by its stable ID with a bounded list of mentions. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
+Reveals an email profile by its stable ID, with active_sources and the always empty, deprecated mentions as in revealEmail, and the same 503. May spend credits and create a lead. A 404 uses a nested error object. Do not automatically retry.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id
@@ -1146,6 +1184,17 @@ func (a *EmailsAPIService) RevealEmailByIdExecute(r ApiRevealEmailByIdRequest) (
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

@@ -20,6 +20,7 @@ var _ MappedNullable = &EmailPageResultsInner{}
 
 // EmailPageResultsInner struct for EmailPageResultsInner
 type EmailPageResultsInner struct {
+	ActiveSources NullableInt32 `json:"active_sources,omitempty"`
 	Category NullableString `json:"category,omitempty"`
 	CreatedAt string `json:"created_at"`
 	Domain string `json:"domain"`
@@ -31,10 +32,16 @@ type EmailPageResultsInner struct {
 	LastName NullableString `json:"last_name,omitempty"`
 	LastSeen string `json:"last_seen"`
 	Linkedin NullableString `json:"linkedin,omitempty"`
+	LinkedinKnown *bool `json:"linkedin_known,omitempty"`
 	Position NullableString `json:"position,omitempty"`
+	PositionKnown *bool `json:"position_known,omitempty"`
 	Revealed bool `json:"revealed"`
 	Score float32 `json:"score"`
+	// Always an empty list. Use listEmailMentions for the sources.
+	// Deprecated
 	Sources []EmailPageResultsInnerSourcesInner `json:"sources,omitempty"`
+	// Always null.
+	// Deprecated
 	SourcesNextCursor NullableString `json:"sourcesNextCursor,omitempty"`
 	// Known values: VALID, CATCHALL, UNKNOWN, INVALID. Clients preserve future values.
 	Status string `json:"status"`
@@ -68,6 +75,48 @@ func NewEmailPageResultsInner(createdAt string, domain string, firstSeen string,
 func NewEmailPageResultsInnerWithDefaults() *EmailPageResultsInner {
 	this := EmailPageResultsInner{}
 	return &this
+}
+
+// GetActiveSources returns the ActiveSources field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EmailPageResultsInner) GetActiveSources() int32 {
+	if o == nil || IsNil(o.ActiveSources.Get()) {
+		var ret int32
+		return ret
+	}
+	return *o.ActiveSources.Get()
+}
+
+// GetActiveSourcesOk returns a tuple with the ActiveSources field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EmailPageResultsInner) GetActiveSourcesOk() (*int32, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ActiveSources.Get(), o.ActiveSources.IsSet()
+}
+
+// HasActiveSources returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasActiveSources() bool {
+	if o != nil && o.ActiveSources.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetActiveSources gets a reference to the given NullableInt32 and assigns it to the ActiveSources field.
+func (o *EmailPageResultsInner) SetActiveSources(v int32) {
+	o.ActiveSources.Set(&v)
+}
+// SetActiveSourcesNil sets the value for ActiveSources to be an explicit nil
+func (o *EmailPageResultsInner) SetActiveSourcesNil() {
+	o.ActiveSources.Set(nil)
+}
+
+// UnsetActiveSources ensures that no value is present for ActiveSources, not even an explicit nil
+func (o *EmailPageResultsInner) UnsetActiveSources() {
+	o.ActiveSources.Unset()
 }
 
 // GetCategory returns the Category field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -442,6 +491,38 @@ func (o *EmailPageResultsInner) UnsetLinkedin() {
 	o.Linkedin.Unset()
 }
 
+// GetLinkedinKnown returns the LinkedinKnown field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetLinkedinKnown() bool {
+	if o == nil || IsNil(o.LinkedinKnown) {
+		var ret bool
+		return ret
+	}
+	return *o.LinkedinKnown
+}
+
+// GetLinkedinKnownOk returns a tuple with the LinkedinKnown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetLinkedinKnownOk() (*bool, bool) {
+	if o == nil || IsNil(o.LinkedinKnown) {
+		return nil, false
+	}
+	return o.LinkedinKnown, true
+}
+
+// HasLinkedinKnown returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasLinkedinKnown() bool {
+	if o != nil && !IsNil(o.LinkedinKnown) {
+		return true
+	}
+
+	return false
+}
+
+// SetLinkedinKnown gets a reference to the given bool and assigns it to the LinkedinKnown field.
+func (o *EmailPageResultsInner) SetLinkedinKnown(v bool) {
+	o.LinkedinKnown = &v
+}
+
 // GetPosition returns the Position field value if set, zero value otherwise (both if not set or set to explicit null).
 func (o *EmailPageResultsInner) GetPosition() string {
 	if o == nil || IsNil(o.Position.Get()) {
@@ -482,6 +563,38 @@ func (o *EmailPageResultsInner) SetPositionNil() {
 // UnsetPosition ensures that no value is present for Position, not even an explicit nil
 func (o *EmailPageResultsInner) UnsetPosition() {
 	o.Position.Unset()
+}
+
+// GetPositionKnown returns the PositionKnown field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetPositionKnown() bool {
+	if o == nil || IsNil(o.PositionKnown) {
+		var ret bool
+		return ret
+	}
+	return *o.PositionKnown
+}
+
+// GetPositionKnownOk returns a tuple with the PositionKnown field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetPositionKnownOk() (*bool, bool) {
+	if o == nil || IsNil(o.PositionKnown) {
+		return nil, false
+	}
+	return o.PositionKnown, true
+}
+
+// HasPositionKnown returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasPositionKnown() bool {
+	if o != nil && !IsNil(o.PositionKnown) {
+		return true
+	}
+
+	return false
+}
+
+// SetPositionKnown gets a reference to the given bool and assigns it to the PositionKnown field.
+func (o *EmailPageResultsInner) SetPositionKnown(v bool) {
+	o.PositionKnown = &v
 }
 
 // GetRevealed returns the Revealed field value
@@ -533,6 +646,7 @@ func (o *EmailPageResultsInner) SetScore(v float32) {
 }
 
 // GetSources returns the Sources field value if set, zero value otherwise.
+// Deprecated
 func (o *EmailPageResultsInner) GetSources() []EmailPageResultsInnerSourcesInner {
 	if o == nil || IsNil(o.Sources) {
 		var ret []EmailPageResultsInnerSourcesInner
@@ -543,6 +657,7 @@ func (o *EmailPageResultsInner) GetSources() []EmailPageResultsInnerSourcesInner
 
 // GetSourcesOk returns a tuple with the Sources field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *EmailPageResultsInner) GetSourcesOk() ([]EmailPageResultsInnerSourcesInner, bool) {
 	if o == nil || IsNil(o.Sources) {
 		return nil, false
@@ -560,11 +675,13 @@ func (o *EmailPageResultsInner) HasSources() bool {
 }
 
 // SetSources gets a reference to the given []EmailPageResultsInnerSourcesInner and assigns it to the Sources field.
+// Deprecated
 func (o *EmailPageResultsInner) SetSources(v []EmailPageResultsInnerSourcesInner) {
 	o.Sources = v
 }
 
 // GetSourcesNextCursor returns the SourcesNextCursor field value if set, zero value otherwise (both if not set or set to explicit null).
+// Deprecated
 func (o *EmailPageResultsInner) GetSourcesNextCursor() string {
 	if o == nil || IsNil(o.SourcesNextCursor.Get()) {
 		var ret string
@@ -576,6 +693,7 @@ func (o *EmailPageResultsInner) GetSourcesNextCursor() string {
 // GetSourcesNextCursorOk returns a tuple with the SourcesNextCursor field value if set, nil otherwise
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
+// Deprecated
 func (o *EmailPageResultsInner) GetSourcesNextCursorOk() (*string, bool) {
 	if o == nil {
 		return nil, false
@@ -593,6 +711,7 @@ func (o *EmailPageResultsInner) HasSourcesNextCursor() bool {
 }
 
 // SetSourcesNextCursor gets a reference to the given NullableString and assigns it to the SourcesNextCursor field.
+// Deprecated
 func (o *EmailPageResultsInner) SetSourcesNextCursor(v string) {
 	o.SourcesNextCursor.Set(&v)
 }
@@ -664,6 +783,9 @@ func (o EmailPageResultsInner) MarshalJSON() ([]byte, error) {
 
 func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if o.ActiveSources.IsSet() {
+		toSerialize["active_sources"] = o.ActiveSources.Get()
+	}
 	if o.Category.IsSet() {
 		toSerialize["category"] = o.Category.Get()
 	}
@@ -687,8 +809,14 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 	if o.Linkedin.IsSet() {
 		toSerialize["linkedin"] = o.Linkedin.Get()
 	}
+	if !IsNil(o.LinkedinKnown) {
+		toSerialize["linkedin_known"] = o.LinkedinKnown
+	}
 	if o.Position.IsSet() {
 		toSerialize["position"] = o.Position.Get()
+	}
+	if !IsNil(o.PositionKnown) {
+		toSerialize["position_known"] = o.PositionKnown
 	}
 	toSerialize["revealed"] = o.Revealed
 	toSerialize["score"] = o.Score
@@ -751,6 +879,7 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "active_sources")
 		delete(additionalProperties, "category")
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "domain")
@@ -762,7 +891,9 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "last_name")
 		delete(additionalProperties, "last_seen")
 		delete(additionalProperties, "linkedin")
+		delete(additionalProperties, "linkedin_known")
 		delete(additionalProperties, "position")
+		delete(additionalProperties, "position_known")
 		delete(additionalProperties, "revealed")
 		delete(additionalProperties, "score")
 		delete(additionalProperties, "sources")
