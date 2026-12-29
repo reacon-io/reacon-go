@@ -20,6 +20,8 @@ var _ MappedNullable = &CreateLeadResponse{}
 
 // CreateLeadResponse struct for CreateLeadResponse
 type CreateLeadResponse struct {
+	// false when the team already had a lead with this email: that lead is returned unchanged and the submitted details are not saved.
+	Created *bool `json:"created,omitempty"`
 	Lead CreateLeadResponseLead `json:"lead"`
 	AdditionalProperties map[string]interface{}
 }
@@ -42,6 +44,38 @@ func NewCreateLeadResponse(lead CreateLeadResponseLead) *CreateLeadResponse {
 func NewCreateLeadResponseWithDefaults() *CreateLeadResponse {
 	this := CreateLeadResponse{}
 	return &this
+}
+
+// GetCreated returns the Created field value if set, zero value otherwise.
+func (o *CreateLeadResponse) GetCreated() bool {
+	if o == nil || IsNil(o.Created) {
+		var ret bool
+		return ret
+	}
+	return *o.Created
+}
+
+// GetCreatedOk returns a tuple with the Created field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CreateLeadResponse) GetCreatedOk() (*bool, bool) {
+	if o == nil || IsNil(o.Created) {
+		return nil, false
+	}
+	return o.Created, true
+}
+
+// HasCreated returns a boolean if a field has been set.
+func (o *CreateLeadResponse) HasCreated() bool {
+	if o != nil && !IsNil(o.Created) {
+		return true
+	}
+
+	return false
+}
+
+// SetCreated gets a reference to the given bool and assigns it to the Created field.
+func (o *CreateLeadResponse) SetCreated(v bool) {
+	o.Created = &v
 }
 
 // GetLead returns the Lead field value
@@ -78,6 +112,9 @@ func (o CreateLeadResponse) MarshalJSON() ([]byte, error) {
 
 func (o CreateLeadResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Created) {
+		toSerialize["created"] = o.Created
+	}
 	toSerialize["lead"] = o.Lead
 
 	for key, value := range o.AdditionalProperties {
@@ -122,6 +159,7 @@ func (o *CreateLeadResponse) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "created")
 		delete(additionalProperties, "lead")
 		o.AdditionalProperties = additionalProperties
 	}

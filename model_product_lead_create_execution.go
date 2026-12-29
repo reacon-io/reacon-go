@@ -21,7 +21,7 @@ var _ MappedNullable = &ProductLeadCreateExecution{}
 // ProductLeadCreateExecution struct for ProductLeadCreateExecution
 type ProductLeadCreateExecution struct {
 	ExecutionId string `json:"executionId"`
-	Output ProductLeadWithAttributes `json:"output"`
+	Output ProductCreatedLead `json:"output"`
 	Replay bool `json:"replay"`
 	Tool string `json:"tool"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _ProductLeadCreateExecution ProductLeadCreateExecution
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewProductLeadCreateExecution(executionId string, output ProductLeadWithAttributes, replay bool, tool string) *ProductLeadCreateExecution {
+func NewProductLeadCreateExecution(executionId string, output ProductCreatedLead, replay bool, tool string) *ProductLeadCreateExecution {
 	this := ProductLeadCreateExecution{}
 	this.ExecutionId = executionId
 	this.Output = output
@@ -75,9 +75,9 @@ func (o *ProductLeadCreateExecution) SetExecutionId(v string) {
 }
 
 // GetOutput returns the Output field value
-func (o *ProductLeadCreateExecution) GetOutput() ProductLeadWithAttributes {
+func (o *ProductLeadCreateExecution) GetOutput() ProductCreatedLead {
 	if o == nil {
-		var ret ProductLeadWithAttributes
+		var ret ProductCreatedLead
 		return ret
 	}
 
@@ -86,7 +86,7 @@ func (o *ProductLeadCreateExecution) GetOutput() ProductLeadWithAttributes {
 
 // GetOutputOk returns a tuple with the Output field value
 // and a boolean to check if the value has been set.
-func (o *ProductLeadCreateExecution) GetOutputOk() (*ProductLeadWithAttributes, bool) {
+func (o *ProductLeadCreateExecution) GetOutputOk() (*ProductCreatedLead, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -94,7 +94,7 @@ func (o *ProductLeadCreateExecution) GetOutputOk() (*ProductLeadWithAttributes, 
 }
 
 // SetOutput sets field value
-func (o *ProductLeadCreateExecution) SetOutput(v ProductLeadWithAttributes) {
+func (o *ProductLeadCreateExecution) SetOutput(v ProductCreatedLead) {
 	o.Output = v
 }
 

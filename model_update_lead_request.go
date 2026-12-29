@@ -24,6 +24,8 @@ type UpdateLeadRequest struct {
 	Company *UpdateLeadRequestCompany `json:"company,omitempty"`
 	CompanyAddresses []CompanyListResultsInnerAddressesInner `json:"company_addresses,omitempty"`
 	CompanyFoundedOn NullableString `json:"company_founded_on,omitempty"`
+	// A company of the shared directory (see the companies list). null removes the link. So does any company detail with a value sent without company_id: the lead then shows only its own company details. An unknown id is refused with INVALID_COMPANY_ID.
+	CompanyId NullableString `json:"company_id,omitempty"`
 	CompanyIndustry NullableString `json:"company_industry,omitempty"`
 	CompanyLinkedin NullableString `json:"company_linkedin,omitempty"`
 	CompanyLocation NullableString `json:"company_location,omitempty"`
@@ -167,6 +169,48 @@ func (o *UpdateLeadRequest) SetCompanyFoundedOnNil() {
 // UnsetCompanyFoundedOn ensures that no value is present for CompanyFoundedOn, not even an explicit nil
 func (o *UpdateLeadRequest) UnsetCompanyFoundedOn() {
 	o.CompanyFoundedOn.Unset()
+}
+
+// GetCompanyId returns the CompanyId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *UpdateLeadRequest) GetCompanyId() string {
+	if o == nil || IsNil(o.CompanyId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CompanyId.Get()
+}
+
+// GetCompanyIdOk returns a tuple with the CompanyId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *UpdateLeadRequest) GetCompanyIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CompanyId.Get(), o.CompanyId.IsSet()
+}
+
+// HasCompanyId returns a boolean if a field has been set.
+func (o *UpdateLeadRequest) HasCompanyId() bool {
+	if o != nil && o.CompanyId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCompanyId gets a reference to the given NullableString and assigns it to the CompanyId field.
+func (o *UpdateLeadRequest) SetCompanyId(v string) {
+	o.CompanyId.Set(&v)
+}
+// SetCompanyIdNil sets the value for CompanyId to be an explicit nil
+func (o *UpdateLeadRequest) SetCompanyIdNil() {
+	o.CompanyId.Set(nil)
+}
+
+// UnsetCompanyId ensures that no value is present for CompanyId, not even an explicit nil
+func (o *UpdateLeadRequest) UnsetCompanyId() {
+	o.CompanyId.Unset()
 }
 
 // GetCompanyIndustry returns the CompanyIndustry field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -925,6 +969,9 @@ func (o UpdateLeadRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if o.CompanyFoundedOn.IsSet() {
 		toSerialize["company_founded_on"] = o.CompanyFoundedOn.Get()
+	}
+	if o.CompanyId.IsSet() {
+		toSerialize["company_id"] = o.CompanyId.Get()
 	}
 	if o.CompanyIndustry.IsSet() {
 		toSerialize["company_industry"] = o.CompanyIndustry.Get()
