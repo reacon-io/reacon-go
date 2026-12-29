@@ -19,7 +19,7 @@ import (
 // checks if the MailContactRecordVerification type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &MailContactRecordVerification{}
 
-// MailContactRecordVerification struct for MailContactRecordVerification
+// MailContactRecordVerification Our newest check result, if the team paid for one of this address in any month; otherwise only the status the team brought itself.
 type MailContactRecordVerification struct {
 	LastVerifiedAt NullableTime `json:"lastVerifiedAt"`
 	Status NullableString `json:"status"`

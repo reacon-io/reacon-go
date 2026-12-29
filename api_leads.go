@@ -25,7 +25,7 @@ type LeadsAPI interface {
 	/*
 	CreateLead Create a lead in a team
 
-	Creates a lead for the authenticated team. An API key cannot create leads for another team. Uses HTTP 200 with a lead envelope. No idempotency key is implemented; do not automatically retry.
+	Creates a lead for the authenticated team. An API key cannot create leads for another team. Uses HTTP 200 with a lead envelope. When the team already has a lead with this email, created is false, that lead is returned unchanged and the submitted details are not saved. An unknown company_id is refused with INVALID_COMPANY_ID. No idempotency key is implemented; do not automatically retry.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param teamId
@@ -101,7 +101,7 @@ type LeadsAPI interface {
 	/*
 	UpdateLead Update a lead
 
-	Updates a lead visible to the authenticated team and returns the updated lead envelope. This endpoint uses POST. Missing leads or an update with no changes can return 404; do not automatically replay.
+	Updates a lead visible to the authenticated team and returns the updated lead envelope. Fields that are not sent stay as they are; null empties a field. For a lead linked to a company, a company detail with a value sent without company_id removes the link; company_id null removes it too. This endpoint uses POST. Missing leads or an update with no changes can return 404; do not automatically replay.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param leadId
@@ -136,7 +136,7 @@ func (r ApiCreateLeadRequest) Execute() (*CreateLeadResponse, *http.Response, er
 /*
 CreateLead Create a lead in a team
 
-Creates a lead for the authenticated team. An API key cannot create leads for another team. Uses HTTP 200 with a lead envelope. No idempotency key is implemented; do not automatically retry.
+Creates a lead for the authenticated team. An API key cannot create leads for another team. Uses HTTP 200 with a lead envelope. When the team already has a lead with this email, created is false, that lead is returned unchanged and the submitted details are not saved. An unknown company_id is refused with INVALID_COMPANY_ID. No idempotency key is implemented; do not automatically retry.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param teamId
@@ -1187,7 +1187,7 @@ func (r ApiUpdateLeadRequest) Execute() (*UpdateLeadResponse, *http.Response, er
 /*
 UpdateLead Update a lead
 
-Updates a lead visible to the authenticated team and returns the updated lead envelope. This endpoint uses POST. Missing leads or an update with no changes can return 404; do not automatically replay.
+Updates a lead visible to the authenticated team and returns the updated lead envelope. Fields that are not sent stay as they are; null empties a field. For a lead linked to a company, a company detail with a value sent without company_id removes the link; company_id null removes it too. This endpoint uses POST. Missing leads or an update with no changes can return 404; do not automatically replay.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param leadId
