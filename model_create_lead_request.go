@@ -22,6 +22,8 @@ var _ MappedNullable = &CreateLeadRequest{}
 // CreateLeadRequest struct for CreateLeadRequest
 type CreateLeadRequest struct {
 	Company *CreateLeadRequestCompany `json:"company,omitempty"`
+	// A company of the shared directory (see the companies list). Without it, and without company details, the company is found from the email domain. An unknown id is refused with INVALID_COMPANY_ID.
+	CompanyId NullableString `json:"company_id,omitempty"`
 	Email string `json:"email"`
 	Person *CreateLeadRequestPerson `json:"person,omitempty"`
 	Tags []string `json:"tags,omitempty"`
@@ -77,6 +79,48 @@ func (o *CreateLeadRequest) HasCompany() bool {
 // SetCompany gets a reference to the given CreateLeadRequestCompany and assigns it to the Company field.
 func (o *CreateLeadRequest) SetCompany(v CreateLeadRequestCompany) {
 	o.Company = &v
+}
+
+// GetCompanyId returns the CompanyId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *CreateLeadRequest) GetCompanyId() string {
+	if o == nil || IsNil(o.CompanyId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.CompanyId.Get()
+}
+
+// GetCompanyIdOk returns a tuple with the CompanyId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *CreateLeadRequest) GetCompanyIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.CompanyId.Get(), o.CompanyId.IsSet()
+}
+
+// HasCompanyId returns a boolean if a field has been set.
+func (o *CreateLeadRequest) HasCompanyId() bool {
+	if o != nil && o.CompanyId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetCompanyId gets a reference to the given NullableString and assigns it to the CompanyId field.
+func (o *CreateLeadRequest) SetCompanyId(v string) {
+	o.CompanyId.Set(&v)
+}
+// SetCompanyIdNil sets the value for CompanyId to be an explicit nil
+func (o *CreateLeadRequest) SetCompanyIdNil() {
+	o.CompanyId.Set(nil)
+}
+
+// UnsetCompanyId ensures that no value is present for CompanyId, not even an explicit nil
+func (o *CreateLeadRequest) UnsetCompanyId() {
+	o.CompanyId.Unset()
 }
 
 // GetEmail returns the Email field value
@@ -179,6 +223,9 @@ func (o CreateLeadRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Company) {
 		toSerialize["company"] = o.Company
+	}
+	if o.CompanyId.IsSet() {
+		toSerialize["company_id"] = o.CompanyId.Get()
 	}
 	toSerialize["email"] = o.Email
 	if !IsNil(o.Person) {

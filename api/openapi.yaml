@@ -476,24 +476,25 @@ paths:
         \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
         \ the number of distinct pages that showed it recently (currently the last\
         \ 30 days), or null when unknown. Until your team reveals an email, email,\
-        \ last_name, full_name, position and linkedin are null; category stays; first_name\
-        \ stays unless it could be a last name or an address, then it is null. position_known\
-        \ and linkedin_known say whether a job title and a LinkedIn profile are known.\
-        \ The free plan lists only the first emails of a domain, the same ones it\
-        \ can reveal: nextCursor is null at that point, a larger limit is cut there,\
-        \ and a cursor or an offset after it answers 403 with code FREE_TIER_LIMITATION.\
-        \ Without a running paid plan or paid credits, the person who owns the API\
-        \ key may first have to verify a phone number: then the answer is 403 with\
-        \ code PHONE_VERIFICATION_REQUIRED. total is the number of emails known at\
-        \ the domain, and limitedByPlan is true when the page ends at that point and\
-        \ there are more. Listing is free; revealing an email costs credits. onlyIfFree\
-        \ is deprecated and ignored. HTTP 402 is deprecated here and no longer sent.\
-        \ At least 15 requests per second and 500 per minute are accepted per API\
-        \ key. On a domain with a very large number of people, a search that takes\
-        \ too long answers 503 with code SEARCH_BUSY and Retry-After. The nextCursor\
-        \ value is null at the end. A cursor that is no longer valid answers 400 with\
-        \ code INVALID_CURSOR: start again without a cursor. X-Reacon-Cursor overrides\
-        \ cursor; when both limits are present, the smaller limit applies."
+        \ last_name, full_name, position, linkedin and updated_at are null; category\
+        \ and status stay; first_name stays unless it could be a last name or an address,\
+        \ then it is null. position_known and linkedin_known say whether a job title\
+        \ and a LinkedIn profile are known. The free plan lists only the first emails\
+        \ of a domain, the same ones it can reveal: nextCursor is null at that point,\
+        \ a larger limit is cut there, and a cursor or an offset after it answers\
+        \ 403 with code FREE_TIER_LIMITATION. Without a running paid plan or paid\
+        \ credits, the person who owns the API key may first have to verify a phone\
+        \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED. total\
+        \ is the number of emails known at the domain, and limitedByPlan is true when\
+        \ the page ends at that point and there are more. Listing is free; revealing\
+        \ an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is\
+        \ deprecated here and no longer sent. At least 15 requests per second and\
+        \ 500 per minute are accepted per API key. On a domain with a very large number\
+        \ of people, a search that takes too long answers 503 with code SEARCH_BUSY\
+        \ and Retry-After. The nextCursor value is null at the end. A cursor that\
+        \ is no longer valid answers 400 with code INVALID_CURSOR: start again without\
+        \ a cursor. X-Reacon-Cursor overrides cursor; when both limits are present,\
+        \ the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -711,12 +712,14 @@ paths:
         \ an empty list, use listEmailMentions. May spend credits despite using GET.\
         \ On the free plan, an email at a domain with a very large number of people\
         \ can answer 503 with code SEARCH_BUSY and Retry-After: nothing was charged.\
-        \ A 404 uses a nested error object. Without a running paid plan or paid credits,\
-        \ the person who owns the API key may first have to verify a phone number:\
-        \ then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and nothing\
-        \ is charged. When the credits of a running plan are used up, the 402 answer\
-        \ says when its period ends (planEndsAt) and whether it renews (planRenews).\
-        \ Do not automatically retry an interrupted request."
+        \ A caller who cannot reveal the email now gets 402 or 403, whether or not\
+        \ Reacon knows it; only a caller who could reveal it gets 404 for an unknown\
+        \ email, without a charge. A 404 uses a nested error object. Without a running\
+        \ paid plan or paid credits, the person who owns the API key may first have\
+        \ to verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED,\
+        \ and nothing is charged. When the credits of a running plan are used up,\
+        \ the 402 answer says when its period ends (planEndsAt) and whether it renews\
+        \ (planRenews). Do not automatically retry an interrupted request."
       operationId: revealEmail
       parameters:
       - description: "Accepted and ignored: a reveal no longer carries sources."
@@ -1501,9 +1504,12 @@ paths:
       x-reacon-service: public-api
   /v1/leads/{leadId}/update:
     post:
-      description: Updates a lead visible to the authenticated team and returns the
-        updated lead envelope. This endpoint uses POST. Missing leads or an update
-        with no changes can return 404; do not automatically replay.
+      description: "Updates a lead visible to the authenticated team and returns the\
+        \ updated lead envelope. Fields that are not sent stay as they are; null empties\
+        \ a field. For a lead linked to a company, a company detail with a value sent\
+        \ without company_id removes the link; company_id null removes it too. This\
+        \ endpoint uses POST. Missing leads or an update with no changes can return\
+        \ 404; do not automatically replay."
       operationId: updateLead
       parameters:
       - explode: false
@@ -2300,8 +2306,10 @@ paths:
           title: Bulk delete leads
         lead_create:
           catalogScope: product:write
-          description: Create one lead. Attribute keys must already be defined for
-            the team.
+          description: "Create one lead. An existing lead with this email is returned\
+            \ unchanged, with created false. When the email is already a lead of the\
+            \ team, that lead is returned unchanged with created=false and a message.\
+            \ Attribute keys must already be defined for the team."
           execution:
             $ref: "#/components/schemas/ProductLeadCreateExecution"
           input:
@@ -2324,11 +2332,12 @@ paths:
         lead_enrich:
           catalogScope: product:write
           description: "Fill missing lead fields without overwriting supplied values.\
-            \ Name, title and LinkedIn are filled only for an email the team has revealed.\
-            \ Fills SQL-null fields from existing email enrichment; empty strings\
-            \ are not replaced. Name, position and LinkedIn are filled only when the\
-            \ team has revealed the email, in any month; the verification status and\
-            \ confidence score always are."
+            \ Fields are filled only for an email the team has revealed. Fills SQL-null\
+            \ fields from existing email enrichment; empty strings are not replaced.\
+            \ Name, position, LinkedIn, verification status and confidence score are\
+            \ filled only when the team has revealed the email, in any month; otherwise\
+            \ the call succeeds and fills nothing, whether Reacon knows the email\
+            \ or not."
           execution:
             $ref: "#/components/schemas/ProductLeadEnrichExecution"
           input:
@@ -6475,9 +6484,12 @@ paths:
       x-reacon-replay-safe: true
       x-reacon-service: public-api
     post:
-      description: Creates a lead for the authenticated team. An API key cannot create
-        leads for another team. Uses HTTP 200 with a lead envelope. No idempotency
-        key is implemented; do not automatically retry.
+      description: "Creates a lead for the authenticated team. An API key cannot create\
+        \ leads for another team. Uses HTTP 200 with a lead envelope. When the team\
+        \ already has a lead with this email, created is false, that lead is returned\
+        \ unchanged and the submitted details are not saved. An unknown company_id\
+        \ is refused with INVALID_COMPANY_ID. No idempotency key is implemented; do\
+        \ not automatically retry."
       operationId: createLead
       parameters:
       - explode: false
@@ -16572,6 +16584,7 @@ components:
           twitter: twitter
           type: type
           website: website
+        company_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         email: email
         person:
           first_name: first_name
@@ -16587,6 +16600,13 @@ components:
       properties:
         company:
           $ref: "#/components/schemas/CreateLeadRequest_company"
+        company_id:
+          description: "A company of the shared directory (see the companies list).\
+            \ Without it, and without company details, the company is found from the\
+            \ email domain. An unknown id is refused with INVALID_COMPANY_ID."
+          format: uuid
+          nullable: true
+          type: string
         email:
           type: string
         person:
@@ -16600,11 +16620,16 @@ components:
       type: object
     CreateLeadResponse:
       example:
+        created: true
         lead:
           email: email
           id: id
           team_id: team_id
       properties:
+        created:
+          description: "false when the team already had a lead with this email: that\
+            \ lead is returned unchanged and the submitted details are not saved."
+          type: boolean
         lead:
           $ref: "#/components/schemas/CreateLeadResponse_lead"
       required:
@@ -33299,6 +33324,64 @@ components:
       required:
       - items
       type: object
+    ProductCreatedLead:
+      properties:
+        attributes:
+          additionalProperties:
+            type: string
+          type: object
+        company:
+          nullable: true
+          type: string
+        created:
+          description: false when the team already had a lead with this email. That
+            lead is returned unchanged and the submitted details are not saved.
+          type: boolean
+        createdAt:
+          format: date-time
+          type: string
+        email:
+          type: string
+        firstName:
+          nullable: true
+          type: string
+        id:
+          format: uuid
+          type: string
+        lastName:
+          nullable: true
+          type: string
+        message:
+          description: "Only when created is false: what happened, in words."
+          type: string
+        position:
+          nullable: true
+          type: string
+        tags:
+          items:
+            nullable: true
+            type: string
+          nullable: true
+          type: array
+        updatedAt:
+          format: date-time
+          type: string
+        verificationStatus:
+          nullable: true
+          type: string
+      required:
+      - attributes
+      - company
+      - createdAt
+      - email
+      - firstName
+      - id
+      - lastName
+      - position
+      - tags
+      - updatedAt
+      - verificationStatus
+      type: object
     ProductCustomAttribute:
       properties:
         createdAt:
@@ -33740,7 +33823,7 @@ components:
           format: uuid
           type: string
         output:
-          $ref: "#/components/schemas/ProductLeadWithAttributes"
+          $ref: "#/components/schemas/ProductCreatedLead"
         replay:
           type: boolean
         tool:
@@ -33798,7 +33881,7 @@ components:
       - idempotencyKey
       type: object
     ProductLeadCreateOutput:
-      $ref: "#/components/schemas/ProductLeadWithAttributes"
+      $ref: "#/components/schemas/ProductCreatedLead"
     ProductLeadDeleteExecution:
       properties:
         executionId:
@@ -36843,6 +36926,7 @@ components:
           streetAddress: streetAddress
           type: type
         company_founded_on: company_founded_on
+        company_id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         company_industry: company_industry
         company_linkedin: company_linkedin
         company_location: company_location
@@ -36879,6 +36963,14 @@ components:
           nullable: true
           type: array
         company_founded_on:
+          nullable: true
+          type: string
+        company_id:
+          description: "A company of the shared directory (see the companies list).\
+            \ null removes the link. So does any company detail with a value sent\
+            \ without company_id: the lead then shows only its own company details.\
+            \ An unknown id is refused with INVALID_COMPANY_ID."
+          format: uuid
           nullable: true
           type: string
         company_industry:
@@ -38201,6 +38293,7 @@ components:
           - UNKNOWN
           - INVALID
         updated_at:
+          nullable: true
           type: string
       required:
       - created_at
@@ -39336,6 +39429,8 @@ components:
           type: number
       type: object
     MailContactRecord_verification:
+      description: "Our newest check result, if the team paid for one of this address\
+        \ in any month; otherwise only the status the team brought itself."
       example:
         lastVerifiedAt: 2000-01-23T04:56:07.000+00:00
         status: status
