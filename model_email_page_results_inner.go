@@ -45,7 +45,7 @@ type EmailPageResultsInner struct {
 	SourcesNextCursor NullableString `json:"sourcesNextCursor,omitempty"`
 	// Known values: VALID, CATCHALL, UNKNOWN, INVALID. Clients preserve future values.
 	Status string `json:"status"`
-	UpdatedAt NullableString `json:"updated_at"`
+	UpdatedAt string `json:"updated_at"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -55,7 +55,7 @@ type _EmailPageResultsInner EmailPageResultsInner
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewEmailPageResultsInner(createdAt string, domain string, firstSeen string, id string, lastSeen string, revealed bool, score float32, status string, updatedAt NullableString) *EmailPageResultsInner {
+func NewEmailPageResultsInner(createdAt string, domain string, firstSeen string, id string, lastSeen string, revealed bool, score float32, status string, updatedAt string) *EmailPageResultsInner {
 	this := EmailPageResultsInner{}
 	this.CreatedAt = createdAt
 	this.Domain = domain
@@ -750,29 +750,27 @@ func (o *EmailPageResultsInner) SetStatus(v string) {
 }
 
 // GetUpdatedAt returns the UpdatedAt field value
-// If the value is explicit nil, the zero value for string will be returned
 func (o *EmailPageResultsInner) GetUpdatedAt() string {
-	if o == nil || o.UpdatedAt.Get() == nil {
+	if o == nil {
 		var ret string
 		return ret
 	}
 
-	return *o.UpdatedAt.Get()
+	return o.UpdatedAt
 }
 
 // GetUpdatedAtOk returns a tuple with the UpdatedAt field value
 // and a boolean to check if the value has been set.
-// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *EmailPageResultsInner) GetUpdatedAtOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return o.UpdatedAt.Get(), o.UpdatedAt.IsSet()
+	return &o.UpdatedAt, true
 }
 
 // SetUpdatedAt sets field value
 func (o *EmailPageResultsInner) SetUpdatedAt(v string) {
-	o.UpdatedAt.Set(&v)
+	o.UpdatedAt = v
 }
 
 func (o EmailPageResultsInner) MarshalJSON() ([]byte, error) {
@@ -829,7 +827,7 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 		toSerialize["sourcesNextCursor"] = o.SourcesNextCursor.Get()
 	}
 	toSerialize["status"] = o.Status
-	toSerialize["updated_at"] = o.UpdatedAt.Get()
+	toSerialize["updated_at"] = o.UpdatedAt
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
