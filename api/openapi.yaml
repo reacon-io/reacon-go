@@ -476,25 +476,25 @@ paths:
         \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
         \ the number of distinct pages that showed it recently (currently the last\
         \ 30 days), or null when unknown. Until your team reveals an email, email,\
-        \ last_name, full_name, position, linkedin and updated_at are null; category\
-        \ and status stay; first_name stays unless it could be a last name or an address,\
-        \ then it is null. position_known and linkedin_known say whether a job title\
-        \ and a LinkedIn profile are known. The free plan lists only the first emails\
-        \ of a domain, the same ones it can reveal: nextCursor is null at that point,\
-        \ a larger limit is cut there, and a cursor or an offset after it answers\
-        \ 403 with code FREE_TIER_LIMITATION. Without a running paid plan or paid\
-        \ credits, the person who owns the API key may first have to verify a phone\
-        \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED. total\
-        \ is the number of emails known at the domain, and limitedByPlan is true when\
-        \ the page ends at that point and there are more. Listing is free; revealing\
-        \ an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is\
-        \ deprecated here and no longer sent. At least 15 requests per second and\
-        \ 500 per minute are accepted per API key. On a domain with a very large number\
-        \ of people, a search that takes too long answers 503 with code SEARCH_BUSY\
-        \ and Retry-After. The nextCursor value is null at the end. A cursor that\
-        \ is no longer valid answers 400 with code INVALID_CURSOR: start again without\
-        \ a cursor. X-Reacon-Cursor overrides cursor; when both limits are present,\
-        \ the smaller limit applies."
+        \ last_name, full_name, position and linkedin are null, and updated_at repeats\
+        \ created_at; category and status stay; first_name stays unless it could be\
+        \ a last name or an address, then it is null. position_known and linkedin_known\
+        \ say whether a job title and a LinkedIn profile are known. The free plan\
+        \ lists only the first emails of a domain, the same ones it can reveal: nextCursor\
+        \ is null at that point, a larger limit is cut there, and a cursor or an offset\
+        \ after it answers 403 with code FREE_TIER_LIMITATION. Without a running paid\
+        \ plan or paid credits, the person who owns the API key may first have to\
+        \ verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED.\
+        \ total is the number of emails known at the domain, and limitedByPlan is\
+        \ true when the page ends at that point and there are more. Listing is free;\
+        \ revealing an email costs credits. onlyIfFree is deprecated and ignored.\
+        \ HTTP 402 is deprecated here and no longer sent. At least 15 requests per\
+        \ second and 500 per minute are accepted per API key. On a domain with a very\
+        \ large number of people, a search that takes too long answers 503 with code\
+        \ SEARCH_BUSY and Retry-After. The nextCursor value is null at the end. A\
+        \ cursor that is no longer valid answers 400 with code INVALID_CURSOR: start\
+        \ again without a cursor. X-Reacon-Cursor overrides cursor; when both limits\
+        \ are present, the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -825,8 +825,8 @@ paths:
   /v1/emails/{email}/mentions:
     get:
       description: "Returns a cursor page of source mentions, for an email your team\
-        \ has opened in Web insights this month (GET /v1/insights/{email}). For any\
-        \ other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED\
+        \ has opened in Web insights in the last 30 days (GET /v1/insights/{email}).\
+        \ For any other email, known or not, the answer is 403 with code INSIGHTS_REQUIRED\
         \ and insightsUrl, the page that opens it. A page holds at most 50 sources:\
         \ a higher limit is accepted and answered with 50, so follow nextCursor to\
         \ read them all. X-Reacon-Cursor and X-Reacon-Limit override query values.\
@@ -1170,16 +1170,27 @@ paths:
       x-reacon-service: public-api
   /v1/insights/{email}:
     get:
-      description: "Costs 10 credits, once per team, email and calendar month (UTC):\
-        \ opening the same email again this month is free. It includes the reveal\
-        \ of the email; an earlier reveal does not lower the price. Nothing is charged\
-        \ when nothing is found: the credits are kept only when the answer has at\
-        \ least one mention or platform. It works for any address, known to us or\
-        \ not. An answer with a mention or a platform also gives your team the sources\
-        \ of that email (listEmailMentions) for the rest of the month, and for at\
-        \ least 24 hours. With fewer than 10 credits left, or over a member credit\
-        \ limit, the answer is 402, before the search starts. When the credits of\
-        \ a running plan are used up, the 402 answer says when its period ends (planEndsAt)\
+      description: "Costs 10 credits per team and email, for 30 days: opening the\
+        \ same email again in that time is free and gives the result your team already\
+        \ has, with fetchedAt, the time since when your team has it. A result is at\
+        \ most 24 hours old when your team first gets it, and is kept for 30 days\
+        \ at most. refresh=true asks the platforms again: it always costs 10 credits,\
+        \ also for an email that is open, and opens it for 30 days from then. If the\
+        \ platforms cannot be asked, those credits are given back and what your team\
+        \ already had stays open. Orders for the same email within one minute, or\
+        \ while the search of the first still runs, count as one and are paid once\
+        \ per team; a repeat with the same Idempotency-Key is not a new order. After\
+        \ a refresh=true that found nothing, another one for the same email is answered\
+        \ with 429 and code REFRESH_TOO_SOON for 24 hours, and Retry-After says how\
+        \ long; nothing is charged, and an order that the platforms did not answer\
+        \ does not count. It includes the reveal of the email; an earlier reveal does\
+        \ not lower the price. Nothing is charged when nothing is found: the credits\
+        \ are kept only when the answer has at least one mention or platform. It works\
+        \ for any address, known to us or not. An answer with a mention or a platform\
+        \ also gives your team the sources of that email (listEmailMentions) for the\
+        \ same 30 days. With fewer than 10 credits left, or over a member credit limit,\
+        \ the answer is 402, before the search starts. When the credits of a running\
+        \ plan are used up, the 402 answer says when its period ends (planEndsAt)\
         \ and whether it renews (planRenews). Without a running paid plan or paid\
         \ credits, the person who owns the API key may first have to verify a phone\
         \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and\
@@ -1213,6 +1224,16 @@ paths:
           format: email
           type: string
         style: simple
+      - description: "true asks the platforms again instead of giving the result your\
+          \ team already has. It always costs 10 credits. Default: false."
+        explode: true
+        in: query
+        name: refresh
+        required: false
+        schema:
+          default: false
+          type: boolean
+        style: form
       responses:
         "200":
           content:
@@ -18501,6 +18522,7 @@ components:
             platform: platform
             website: website
         email: email
+        fetchedAt: 2000-01-23T04:56:07.000+00:00
         mentions:
         - domain: domain
           emailMoved: true
@@ -19176,6 +19198,11 @@ components:
         accounts:
           $ref: "#/components/schemas/InsightAccounts"
         email:
+          type: string
+        fetchedAt:
+          description: Since when your team has this result (UTC). Present only when
+            you ask again for an email your team already has.
+          format: date-time
           type: string
         mentions:
           items:
@@ -38293,7 +38320,6 @@ components:
           - UNKNOWN
           - INVALID
         updated_at:
-          nullable: true
           type: string
       required:
       - created_at

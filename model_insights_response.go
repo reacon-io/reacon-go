@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -22,6 +23,8 @@ var _ MappedNullable = &InsightsResponse{}
 type InsightsResponse struct {
 	Accounts *InsightAccounts `json:"accounts,omitempty"`
 	Email string `json:"email"`
+	// Since when your team has this result (UTC). Present only when you ask again for an email your team already has.
+	FetchedAt *time.Time `json:"fetchedAt,omitempty"`
 	Mentions []InsightMention `json:"mentions"`
 	Platforms []string `json:"platforms"`
 	PlatformScan InsightPlatformScan `json:"platformScan"`
@@ -105,6 +108,38 @@ func (o *InsightsResponse) GetEmailOk() (*string, bool) {
 // SetEmail sets field value
 func (o *InsightsResponse) SetEmail(v string) {
 	o.Email = v
+}
+
+// GetFetchedAt returns the FetchedAt field value if set, zero value otherwise.
+func (o *InsightsResponse) GetFetchedAt() time.Time {
+	if o == nil || IsNil(o.FetchedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.FetchedAt
+}
+
+// GetFetchedAtOk returns a tuple with the FetchedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *InsightsResponse) GetFetchedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.FetchedAt) {
+		return nil, false
+	}
+	return o.FetchedAt, true
+}
+
+// HasFetchedAt returns a boolean if a field has been set.
+func (o *InsightsResponse) HasFetchedAt() bool {
+	if o != nil && !IsNil(o.FetchedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetFetchedAt gets a reference to the given time.Time and assigns it to the FetchedAt field.
+func (o *InsightsResponse) SetFetchedAt(v time.Time) {
+	o.FetchedAt = &v
 }
 
 // GetMentions returns the Mentions field value
@@ -193,6 +228,9 @@ func (o InsightsResponse) ToMap() (map[string]interface{}, error) {
 		toSerialize["accounts"] = o.Accounts
 	}
 	toSerialize["email"] = o.Email
+	if !IsNil(o.FetchedAt) {
+		toSerialize["fetchedAt"] = o.FetchedAt
+	}
 	toSerialize["mentions"] = o.Mentions
 	toSerialize["platforms"] = o.Platforms
 	toSerialize["platformScan"] = o.PlatformScan
@@ -244,6 +282,7 @@ func (o *InsightsResponse) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "accounts")
 		delete(additionalProperties, "email")
+		delete(additionalProperties, "fetchedAt")
 		delete(additionalProperties, "mentions")
 		delete(additionalProperties, "platforms")
 		delete(additionalProperties, "platformScan")
