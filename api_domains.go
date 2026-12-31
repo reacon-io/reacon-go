@@ -40,7 +40,7 @@ type DomainsAPI interface {
 	/*
 	GetDomainCompanyContext Get company context for a domain
 
-	Returns the normalized company context and up to ten jobs. company is null when no company context exists.
+	Returns the normalized company context and up to ten jobs. company is null when no company context exists. accounts holds the platforms where email addresses of the domain are known to have an account, from the last 30 days, with their groups: never which address. It is given only when enough addresses have one, so that it does not point to a person, and absent otherwise.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param domain
@@ -261,7 +261,7 @@ func (r ApiGetDomainCompanyContextRequest) Execute() (*DomainCompanyContext, *ht
 /*
 GetDomainCompanyContext Get company context for a domain
 
-Returns the normalized company context and up to ten jobs. company is null when no company context exists.
+Returns the normalized company context and up to ten jobs. company is null when no company context exists. accounts holds the platforms where email addresses of the domain are known to have an account, from the last 30 days, with their groups: never which address. It is given only when enough addresses have one, so that it does not point to a person, and absent otherwise.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param domain

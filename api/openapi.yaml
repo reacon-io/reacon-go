@@ -344,8 +344,11 @@ paths:
       x-reacon-service: public-api
   /v1/domains/{domain}/company-context:
     get:
-      description: Returns the normalized company context and up to ten jobs. company
-        is null when no company context exists.
+      description: "Returns the normalized company context and up to ten jobs. company\
+        \ is null when no company context exists. accounts holds the platforms where\
+        \ email addresses of the domain are known to have an account, from the last\
+        \ 30 days, with their groups: never which address. It is given only when enough\
+        \ addresses have one, so that it does not point to a person, and absent otherwise."
       operationId: getDomainCompanyContext
       parameters:
       - explode: false
@@ -475,30 +478,31 @@ paths:
       description: "Lists emails. sources is deprecated and always empty, and sourcesLimit\
         \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
         \ the number of distinct pages that showed it recently (currently the last\
-        \ 30 days), or null when unknown. status_checked_at is the day of the check\
-        \ behind the status (midnight UTC), or null when unknown and until your team\
-        \ reveals the email: check an address again when it is older than 30 days.\
-        \ For an address that your team paid to check, status is the newest clear\
-        \ result. Until your team reveals an email, email, last_name, full_name, position\
-        \ and linkedin are null, and updated_at repeats created_at; category and status\
-        \ stay; first_name stays unless it could be a last name or an address, then\
-        \ it is null. position_known and linkedin_known say whether a job title and\
-        \ a LinkedIn profile are known. The free plan lists only the first emails\
-        \ of a domain, the same ones it can reveal: nextCursor is null at that point,\
-        \ a larger limit is cut there, and a cursor or an offset after it answers\
-        \ 403 with code FREE_TIER_LIMITATION. Without a running paid plan or paid\
-        \ credits, the person who owns the API key may first have to verify a phone\
-        \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED. total\
-        \ is the number of emails known at the domain, and limitedByPlan is true when\
-        \ the page ends at that point and there are more. Listing is free; revealing\
-        \ an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is\
-        \ deprecated here and no longer sent. At least 15 requests per second and\
-        \ 500 per minute are accepted per API key. On a domain with a very large number\
-        \ of people, a search that takes too long answers 503 with code SEARCH_BUSY\
-        \ and Retry-After. The nextCursor value is null at the end. A cursor that\
-        \ is no longer valid answers 400 with code INVALID_CURSOR: start again without\
-        \ a cursor. X-Reacon-Cursor overrides cursor; when both limits are present,\
-        \ the smaller limit applies."
+        \ 30 days), or null when unknown. has_accounts says whether the email is known\
+        \ to have an account on a platform, from the last 30 days; Web insights says\
+        \ where. status_checked_at is the day of the check behind the status (midnight\
+        \ UTC), or null when unknown and until your team reveals the email: check\
+        \ an address again when it is older than 30 days. For an address that your\
+        \ team paid to check, status is the newest clear result. Until your team reveals\
+        \ an email, email, last_name, full_name, position and linkedin are null, and\
+        \ updated_at repeats created_at; category and status stay; first_name stays\
+        \ unless it could be a last name or an address, then it is null. position_known\
+        \ and linkedin_known say whether a job title and a LinkedIn profile are known.\
+        \ The free plan lists only the first emails of a domain, the same ones it\
+        \ can reveal: nextCursor is null at that point, a larger limit is cut there,\
+        \ and a cursor or an offset after it answers 403 with code FREE_TIER_LIMITATION.\
+        \ Without a running paid plan or paid credits, the person who owns the API\
+        \ key may first have to verify a phone number: then the answer is 403 with\
+        \ code PHONE_VERIFICATION_REQUIRED. total is the number of emails known at\
+        \ the domain, and limitedByPlan is true when the page ends at that point and\
+        \ there are more. Listing is free; revealing an email costs credits. onlyIfFree\
+        \ is deprecated and ignored. HTTP 402 is deprecated here and no longer sent.\
+        \ At least 15 requests per second and 500 per minute are accepted per API\
+        \ key. On a domain with a very large number of people, a search that takes\
+        \ too long answers 503 with code SEARCH_BUSY and Retry-After. The nextCursor\
+        \ value is null at the end. A cursor that is no longer valid answers 400 with\
+        \ code INVALID_CURSOR: start again without a cursor. X-Reacon-Cursor overrides\
+        \ cursor; when both limits are present, the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -17008,6 +17012,43 @@ components:
     DomainCompanyContext:
       additionalProperties: true
       example:
+        accounts:
+          groups:
+          - color: color
+            description: description
+            icon: icon
+            key: key
+            name: name
+          - color: color
+            description: description
+            icon: icon
+            key: key
+            name: name
+          items:
+          - color: color
+            group: group
+            iconCrop:
+              x: 0.8008281904610115
+              "y": 6.027456183070403
+              zoom: 1.4658129805029452
+            iconDomain: iconDomain
+            iconVersion: 5
+            name: name
+            note: note
+            platform: platform
+            website: website
+          - color: color
+            group: group
+            iconCrop:
+              x: 0.8008281904610115
+              "y": 6.027456183070403
+              zoom: 1.4658129805029452
+            iconDomain: iconDomain
+            iconVersion: 5
+            name: name
+            note: note
+            platform: platform
+            website: website
         company:
           address:
             country: country
@@ -17020,9 +17061,9 @@ components:
           companyType: companyType
           description: description
           domain: domain
-          employeeCount: 0
+          employeeCount: 5
           employeeRange: employeeRange
-          followerCount: 6
+          followerCount: 2
           foundedOn: foundedOn
           headquarters: headquarters
           id: id
@@ -17087,6 +17128,8 @@ components:
           website: website
         domain: domain
       properties:
+        accounts:
+          $ref: "#/components/schemas/InsightAccounts"
         company:
           $ref: "#/components/schemas/DomainCompanyContext_company"
         domain:
@@ -17197,6 +17240,7 @@ components:
           first_name: first_name
           first_seen: first_seen
           full_name: full_name
+          has_accounts: true
           id: id
           last_name: last_name
           last_seen: last_seen
@@ -17231,6 +17275,7 @@ components:
           first_name: first_name
           first_seen: first_seen
           full_name: full_name
+          has_accounts: true
           id: id
           last_name: last_name
           last_seen: last_seen
@@ -17581,8 +17626,8 @@ components:
         countryCode: countryCode
         formatted: formatted
         geo:
-          lat: 5.637376656633329
-          lon: 2.3021358869347655
+          lat: 0.8008281904610115
+          lon: 6.027456183070403
         postalCode: postalCode
         region: region
         street1: street1
@@ -17623,8 +17668,8 @@ components:
           countryCode: countryCode
           formatted: formatted
           geo:
-            lat: 5.637376656633329
-            lon: 2.3021358869347655
+            lat: 0.8008281904610115
+            lon: 6.027456183070403
           postalCode: postalCode
           region: region
           street1: street1
@@ -17725,8 +17770,8 @@ components:
     InsightGeo:
       additionalProperties: true
       example:
-        lat: 5.637376656633329
-        lon: 2.3021358869347655
+        lat: 0.8008281904610115
+        lon: 6.027456183070403
       properties:
         lat:
           type: number
@@ -17887,8 +17932,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 5.637376656633329
-                  lon: 2.3021358869347655
+                  lat: 0.8008281904610115
+                  lon: 6.027456183070403
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17904,8 +17949,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 5.637376656633329
-                  lon: 2.3021358869347655
+                  lat: 0.8008281904610115
+                  lon: 6.027456183070403
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17974,8 +18019,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 5.637376656633329
-                  lon: 2.3021358869347655
+                  lat: 0.8008281904610115
+                  lon: 6.027456183070403
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -17991,8 +18036,8 @@ components:
                 countryCode: countryCode
                 formatted: formatted
                 geo:
-                  lat: 5.637376656633329
-                  lon: 2.3021358869347655
+                  lat: 0.8008281904610115
+                  lon: 6.027456183070403
                 postalCode: postalCode
                 region: region
                 street1: street1
@@ -18091,8 +18136,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 5.637376656633329
-              lon: 2.3021358869347655
+              lat: 0.8008281904610115
+              lon: 6.027456183070403
             postalCode: postalCode
             region: region
             street1: street1
@@ -18264,8 +18309,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 5.637376656633329
-              lon: 2.3021358869347655
+              lat: 0.8008281904610115
+              lon: 6.027456183070403
             postalCode: postalCode
             region: region
             street1: street1
@@ -18281,8 +18326,8 @@ components:
             countryCode: countryCode
             formatted: formatted
             geo:
-              lat: 5.637376656633329
-              lon: 2.3021358869347655
+              lat: 0.8008281904610115
+              lon: 6.027456183070403
             postalCode: postalCode
             region: region
             street1: street1
@@ -18548,7 +18593,7 @@ components:
       additionalProperties: true
       example:
         hasFailures: true
-        progress: 7.061401241503109
+        progress: 1.4658129805029452
         reason: reason
         status: status
       properties:
@@ -18765,8 +18810,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18782,8 +18827,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18852,8 +18897,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18869,8 +18914,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -18969,8 +19014,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -19096,8 +19141,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -19113,8 +19158,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -19183,8 +19228,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -19200,8 +19245,8 @@ components:
                   countryCode: countryCode
                   formatted: formatted
                   geo:
-                    lat: 5.637376656633329
-                    lon: 2.3021358869347655
+                    lat: 0.8008281904610115
+                    lon: 6.027456183070403
                   postalCode: postalCode
                   region: region
                   street1: street1
@@ -19300,8 +19345,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -19358,7 +19403,7 @@ components:
         - platforms
         platformScan:
           hasFailures: true
-          progress: 7.061401241503109
+          progress: 1.4658129805029452
           reason: reason
           status: status
       properties:
@@ -29575,9 +29620,12 @@ components:
         reason: reason
       properties:
         reason:
+          description: Additional server validation applies; this structural schema
+            does not express every contextual or cross-field rule.
           maxLength: 500
           minLength: 1
           type: string
+          x-reacon-server-refinement: true
       type: object
     MailPostDeliverabilityMailboxesByMailboxIdPauseResponse200:
       example:
@@ -32490,8 +32538,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -32507,8 +32555,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -32577,8 +32625,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -32594,8 +32642,8 @@ components:
               countryCode: countryCode
               formatted: formatted
               geo:
-                lat: 5.637376656633329
-                lon: 2.3021358869347655
+                lat: 0.8008281904610115
+                lon: 6.027456183070403
               postalCode: postalCode
               region: region
               street1: street1
@@ -32694,8 +32742,8 @@ components:
           countryCode: countryCode
           formatted: formatted
           geo:
-            lat: 5.637376656633329
-            lon: 2.3021358869347655
+            lat: 0.8008281904610115
+            lon: 6.027456183070403
           postalCode: postalCode
           region: region
           street1: street1
@@ -38396,9 +38444,9 @@ components:
         companyType: companyType
         description: description
         domain: domain
-        employeeCount: 0
+        employeeCount: 5
         employeeRange: employeeRange
-        followerCount: 6
+        followerCount: 2
         foundedOn: foundedOn
         headquarters: headquarters
         id: id
@@ -38595,6 +38643,7 @@ components:
         first_name: first_name
         first_seen: first_seen
         full_name: full_name
+        has_accounts: true
         id: id
         last_name: last_name
         last_seen: last_seen
@@ -38644,6 +38693,10 @@ components:
         full_name:
           nullable: true
           type: string
+        has_accounts:
+          description: "Whether this email is known to have an account on a platform,\
+            \ from the last 30 days. Web insights says where. false: none is known."
+          type: boolean
         id:
           type: string
         last_name:

@@ -28,6 +28,8 @@ type EmailPageResultsInner struct {
 	FirstName NullableString `json:"first_name,omitempty"`
 	FirstSeen string `json:"first_seen"`
 	FullName NullableString `json:"full_name,omitempty"`
+	// Whether this email is known to have an account on a platform, from the last 30 days. Web insights says where. false: none is known.
+	HasAccounts *bool `json:"has_accounts,omitempty"`
 	Id string `json:"id"`
 	LastName NullableString `json:"last_name,omitempty"`
 	LastSeen string `json:"last_seen"`
@@ -358,6 +360,38 @@ func (o *EmailPageResultsInner) SetFullNameNil() {
 // UnsetFullName ensures that no value is present for FullName, not even an explicit nil
 func (o *EmailPageResultsInner) UnsetFullName() {
 	o.FullName.Unset()
+}
+
+// GetHasAccounts returns the HasAccounts field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetHasAccounts() bool {
+	if o == nil || IsNil(o.HasAccounts) {
+		var ret bool
+		return ret
+	}
+	return *o.HasAccounts
+}
+
+// GetHasAccountsOk returns a tuple with the HasAccounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetHasAccountsOk() (*bool, bool) {
+	if o == nil || IsNil(o.HasAccounts) {
+		return nil, false
+	}
+	return o.HasAccounts, true
+}
+
+// HasHasAccounts returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasHasAccounts() bool {
+	if o != nil && !IsNil(o.HasAccounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetHasAccounts gets a reference to the given bool and assigns it to the HasAccounts field.
+func (o *EmailPageResultsInner) SetHasAccounts(v bool) {
+	o.HasAccounts = &v
 }
 
 // GetId returns the Id field value
@@ -844,6 +878,9 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 	if o.FullName.IsSet() {
 		toSerialize["full_name"] = o.FullName.Get()
 	}
+	if !IsNil(o.HasAccounts) {
+		toSerialize["has_accounts"] = o.HasAccounts
+	}
 	toSerialize["id"] = o.Id
 	if o.LastName.IsSet() {
 		toSerialize["last_name"] = o.LastName.Get()
@@ -933,6 +970,7 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "first_name")
 		delete(additionalProperties, "first_seen")
 		delete(additionalProperties, "full_name")
+		delete(additionalProperties, "has_accounts")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "last_name")
 		delete(additionalProperties, "last_seen")
