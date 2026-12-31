@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -20,6 +21,8 @@ var _ MappedNullable = &CapabilityEmailFound{}
 
 // CapabilityEmailFound struct for CapabilityEmailFound
 type CapabilityEmailFound struct {
+	// The day of the check behind the status, as midnight UTC. Missing when it is not known.
+	CheckedAt *time.Time `json:"checkedAt,omitempty"`
 	Confidence float32 `json:"confidence"`
 	Email string `json:"email"`
 	Freshness string `json:"freshness"`
@@ -48,6 +51,38 @@ func NewCapabilityEmailFound(confidence float32, email string, freshness string,
 func NewCapabilityEmailFoundWithDefaults() *CapabilityEmailFound {
 	this := CapabilityEmailFound{}
 	return &this
+}
+
+// GetCheckedAt returns the CheckedAt field value if set, zero value otherwise.
+func (o *CapabilityEmailFound) GetCheckedAt() time.Time {
+	if o == nil || IsNil(o.CheckedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.CheckedAt
+}
+
+// GetCheckedAtOk returns a tuple with the CheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CapabilityEmailFound) GetCheckedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.CheckedAt) {
+		return nil, false
+	}
+	return o.CheckedAt, true
+}
+
+// HasCheckedAt returns a boolean if a field has been set.
+func (o *CapabilityEmailFound) HasCheckedAt() bool {
+	if o != nil && !IsNil(o.CheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetCheckedAt gets a reference to the given time.Time and assigns it to the CheckedAt field.
+func (o *CapabilityEmailFound) SetCheckedAt(v time.Time) {
+	o.CheckedAt = &v
 }
 
 // GetConfidence returns the Confidence field value
@@ -156,6 +191,9 @@ func (o CapabilityEmailFound) MarshalJSON() ([]byte, error) {
 
 func (o CapabilityEmailFound) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CheckedAt) {
+		toSerialize["checkedAt"] = o.CheckedAt
+	}
 	toSerialize["confidence"] = o.Confidence
 	toSerialize["email"] = o.Email
 	toSerialize["freshness"] = o.Freshness
@@ -206,6 +244,7 @@ func (o *CapabilityEmailFound) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "checkedAt")
 		delete(additionalProperties, "confidence")
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "freshness")

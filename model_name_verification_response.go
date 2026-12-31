@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -21,8 +22,14 @@ var _ MappedNullable = &NameVerificationResponse{}
 // NameVerificationResponse struct for NameVerificationResponse
 type NameVerificationResponse struct {
 	GlobalStages []VerificationStage `json:"globalStages"`
+	Message *string `json:"message,omitempty"`
+	NextRetryAt *time.Time `json:"nextRetryAt,omitempty"`
 	Patterns []NamePattern `json:"patterns"`
 	Results []NameVerificationItem `json:"results"`
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
+	// Known values: queued, processing. Clients preserve future values.
+	State *string `json:"state,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -70,6 +77,70 @@ func (o *NameVerificationResponse) GetGlobalStagesOk() ([]VerificationStage, boo
 // SetGlobalStages sets field value
 func (o *NameVerificationResponse) SetGlobalStages(v []VerificationStage) {
 	o.GlobalStages = v
+}
+
+// GetMessage returns the Message field value if set, zero value otherwise.
+func (o *NameVerificationResponse) GetMessage() string {
+	if o == nil || IsNil(o.Message) {
+		var ret string
+		return ret
+	}
+	return *o.Message
+}
+
+// GetMessageOk returns a tuple with the Message field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationResponse) GetMessageOk() (*string, bool) {
+	if o == nil || IsNil(o.Message) {
+		return nil, false
+	}
+	return o.Message, true
+}
+
+// HasMessage returns a boolean if a field has been set.
+func (o *NameVerificationResponse) HasMessage() bool {
+	if o != nil && !IsNil(o.Message) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessage gets a reference to the given string and assigns it to the Message field.
+func (o *NameVerificationResponse) SetMessage(v string) {
+	o.Message = &v
+}
+
+// GetNextRetryAt returns the NextRetryAt field value if set, zero value otherwise.
+func (o *NameVerificationResponse) GetNextRetryAt() time.Time {
+	if o == nil || IsNil(o.NextRetryAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.NextRetryAt
+}
+
+// GetNextRetryAtOk returns a tuple with the NextRetryAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationResponse) GetNextRetryAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.NextRetryAt) {
+		return nil, false
+	}
+	return o.NextRetryAt, true
+}
+
+// HasNextRetryAt returns a boolean if a field has been set.
+func (o *NameVerificationResponse) HasNextRetryAt() bool {
+	if o != nil && !IsNil(o.NextRetryAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetNextRetryAt gets a reference to the given time.Time and assigns it to the NextRetryAt field.
+func (o *NameVerificationResponse) SetNextRetryAt(v time.Time) {
+	o.NextRetryAt = &v
 }
 
 // GetPatterns returns the Patterns field value
@@ -120,6 +191,102 @@ func (o *NameVerificationResponse) SetResults(v []NameVerificationItem) {
 	o.Results = v
 }
 
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *NameVerificationResponse) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationResponse) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *NameVerificationResponse) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *NameVerificationResponse) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
+// GetState returns the State field value if set, zero value otherwise.
+func (o *NameVerificationResponse) GetState() string {
+	if o == nil || IsNil(o.State) {
+		var ret string
+		return ret
+	}
+	return *o.State
+}
+
+// GetStateOk returns a tuple with the State field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationResponse) GetStateOk() (*string, bool) {
+	if o == nil || IsNil(o.State) {
+		return nil, false
+	}
+	return o.State, true
+}
+
+// HasState returns a boolean if a field has been set.
+func (o *NameVerificationResponse) HasState() bool {
+	if o != nil && !IsNil(o.State) {
+		return true
+	}
+
+	return false
+}
+
+// SetState gets a reference to the given string and assigns it to the State field.
+func (o *NameVerificationResponse) SetState(v string) {
+	o.State = &v
+}
+
+// GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
+func (o *NameVerificationResponse) GetUpdatedAt() time.Time {
+	if o == nil || IsNil(o.UpdatedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.UpdatedAt
+}
+
+// GetUpdatedAtOk returns a tuple with the UpdatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationResponse) GetUpdatedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.UpdatedAt) {
+		return nil, false
+	}
+	return o.UpdatedAt, true
+}
+
+// HasUpdatedAt returns a boolean if a field has been set.
+func (o *NameVerificationResponse) HasUpdatedAt() bool {
+	if o != nil && !IsNil(o.UpdatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedAt gets a reference to the given time.Time and assigns it to the UpdatedAt field.
+func (o *NameVerificationResponse) SetUpdatedAt(v time.Time) {
+	o.UpdatedAt = &v
+}
+
 func (o NameVerificationResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -131,8 +298,23 @@ func (o NameVerificationResponse) MarshalJSON() ([]byte, error) {
 func (o NameVerificationResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["globalStages"] = o.GlobalStages
+	if !IsNil(o.Message) {
+		toSerialize["message"] = o.Message
+	}
+	if !IsNil(o.NextRetryAt) {
+		toSerialize["nextRetryAt"] = o.NextRetryAt
+	}
 	toSerialize["patterns"] = o.Patterns
 	toSerialize["results"] = o.Results
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
+	}
+	if !IsNil(o.State) {
+		toSerialize["state"] = o.State
+	}
+	if !IsNil(o.UpdatedAt) {
+		toSerialize["updatedAt"] = o.UpdatedAt
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -179,8 +361,13 @@ func (o *NameVerificationResponse) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "globalStages")
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "nextRetryAt")
 		delete(additionalProperties, "patterns")
 		delete(additionalProperties, "results")
+		delete(additionalProperties, "retryAfterSeconds")
+		delete(additionalProperties, "state")
+		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties
 	}
 

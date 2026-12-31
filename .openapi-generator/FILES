@@ -168,6 +168,7 @@ model_integration_provider_list.go
 model_integration_provider_list_providers_inner.go
 model_integration_provider_list_providers_inner_connectability.go
 model_integration_provider_list_providers_inner_readiness.go
+model_last_clear_result.go
 model_lead_export_inner.go
 model_lead_export_inner_company.go
 model_lead_export_inner_person.go
@@ -668,6 +669,7 @@ model_update_lead_response.go
 model_update_lead_response_lead.go
 model_update_sheet_workflow_state_request.go
 model_verification_final.go
+model_verification_pending.go
 model_verification_progress.go
 model_verification_response.go
 model_verification_result.go
