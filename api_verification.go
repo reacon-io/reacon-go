@@ -24,7 +24,7 @@ type VerificationAPI interface {
 	/*
 	VerifyBatch Verify a batch of email addresses
 
-	Processes email addresses sequentially. A successful HTTP 200 response contains per-item results or errors. Do not replay the whole batch when only one item fails. This operation may consume credits.
+	Checks a list of email addresses. A successful HTTP 200 response contains a result, pending or error per item, in the order sent. Items with pending have no result yet and are not charged. Send only those again. Every address counts for the limit per minute; in a longer list the addresses beyond that limit are not checked and get the item error RATE_LIMITED. Lists of up to 100 are answered in about 20 seconds, any list within a minute: an address that is not finished by then has the item error REQUEST_TIMEOUT. This operation may consume credits. An item with the error REQUEST_TIMEOUT was not finished in time: a check that has begun goes on, and is charged once when it ends with a clear answer. Send the address again to read the result; within the same calendar month (UTC) that is free. Without a running paid plan or paid credits, the person who owns the API key may first have to verify a phone number: then each item has the error PHONE_VERIFICATION_REQUIRED, and nothing is charged.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiVerifyBatchRequest
@@ -38,7 +38,7 @@ type VerificationAPI interface {
 	/*
 	VerifyEmail Verify an email address
 
-	Returns a final JSON aggregate by default. Accept: text/event-stream selects a finite stream of unnamed data events. Events carry a stage, state, result or error; there is no kind field or [DONE] marker on this endpoint. A result or error is terminal. Verification may consume credits and must not be automatically retried or reconnected.
+	Returns a final JSON aggregate by default. Accept: text/event-stream selects a finite stream of unnamed data events. Events carry a stage, state, result or error; there is no kind field or [DONE] marker on this endpoint. A result or error is terminal. When the mail server has not answered after about 20 seconds, JSON returns HTTP 202 with state and retryAfterSeconds: the check goes on, and the same request sent again after that time joins it. Always look at the HTTP status: the result in a 202 is not final. It says risky and unresolved only because nothing is known yet, so do not store it. It is never charged and never saved to a lead. An address costs 1 credit at most once per team and calendar month (UTC), whoever asks. An answer that is not clear costs nothing, and neither does an address at a company whose server accepts every address. A stream ends after 45 minutes at the latest, with the error REQUEST_TIMEOUT. HTTP 429 and 503 carry Retry-After: RATE_LIMITED (at least 10 requests per second and 300 addresses per minute are accepted per API key), QUEUE_FULL, and MAILBOX_CHECKS_OFF while mailbox checks are switched off. Without a running paid plan or paid credits, the person who owns the API key may first have to verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and nothing is charged.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiVerifyEmailRequest
@@ -71,7 +71,7 @@ func (r ApiVerifyBatchRequest) Execute() (*BatchVerificationResponse, *http.Resp
 /*
 VerifyBatch Verify a batch of email addresses
 
-Processes email addresses sequentially. A successful HTTP 200 response contains per-item results or errors. Do not replay the whole batch when only one item fails. This operation may consume credits.
+Checks a list of email addresses. A successful HTTP 200 response contains a result, pending or error per item, in the order sent. Items with pending have no result yet and are not charged. Send only those again. Every address counts for the limit per minute; in a longer list the addresses beyond that limit are not checked and get the item error RATE_LIMITED. Lists of up to 100 are answered in about 20 seconds, any list within a minute: an address that is not finished by then has the item error REQUEST_TIMEOUT. This operation may consume credits. An item with the error REQUEST_TIMEOUT was not finished in time: a check that has begun goes on, and is charged once when it ends with a clear answer. Send the address again to read the result; within the same calendar month (UTC) that is free. Without a running paid plan or paid credits, the person who owns the API key may first have to verify a phone number: then each item has the error PHONE_VERIFICATION_REQUIRED, and nothing is charged.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiVerifyBatchRequest
@@ -206,6 +206,17 @@ func (a *VerificationAPIService) VerifyBatchExecute(r ApiVerifyBatchRequest) (*B
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -256,7 +267,7 @@ func (r ApiVerifyEmailRequest) Execute() (*VerificationResponse, *http.Response,
 /*
 VerifyEmail Verify an email address
 
-Returns a final JSON aggregate by default. Accept: text/event-stream selects a finite stream of unnamed data events. Events carry a stage, state, result or error; there is no kind field or [DONE] marker on this endpoint. A result or error is terminal. Verification may consume credits and must not be automatically retried or reconnected.
+Returns a final JSON aggregate by default. Accept: text/event-stream selects a finite stream of unnamed data events. Events carry a stage, state, result or error; there is no kind field or [DONE] marker on this endpoint. A result or error is terminal. When the mail server has not answered after about 20 seconds, JSON returns HTTP 202 with state and retryAfterSeconds: the check goes on, and the same request sent again after that time joins it. Always look at the HTTP status: the result in a 202 is not final. It says risky and unresolved only because nothing is known yet, so do not store it. It is never charged and never saved to a lead. An address costs 1 credit at most once per team and calendar month (UTC), whoever asks. An answer that is not clear costs nothing, and neither does an address at a company whose server accepts every address. A stream ends after 45 minutes at the latest, with the error REQUEST_TIMEOUT. HTTP 429 and 503 carry Retry-After: RATE_LIMITED (at least 10 requests per second and 300 addresses per minute are accepted per API key), QUEUE_FULL, and MAILBOX_CHECKS_OFF while mailbox checks are switched off. Without a running paid plan or paid credits, the person who owns the API key may first have to verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and nothing is charged.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiVerifyEmailRequest
@@ -385,6 +396,17 @@ func (a *VerificationAPIService) VerifyEmailExecute(r ApiVerifyEmailRequest) (*V
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -408,6 +430,28 @@ func (a *VerificationAPIService) VerifyEmailExecute(r ApiVerifyEmailRequest) (*V
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
+			var v ApiError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v ApiError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

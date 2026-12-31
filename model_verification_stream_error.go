@@ -23,7 +23,10 @@ var _ MappedNullable = &VerificationStreamError{}
 type VerificationStreamError struct {
 	Code string `json:"code"`
 	Error string `json:"error"`
+	LastClear *LastClearResult `json:"lastClear,omitempty"`
 	RemainingCredits *float32 `json:"remainingCredits,omitempty"`
+	// Seconds to wait before sending the request again; the same as the Retry-After header.
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
 	Status *int32 `json:"status,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
 	AdditionalProperties map[string]interface{}
@@ -99,6 +102,38 @@ func (o *VerificationStreamError) SetError(v string) {
 	o.Error = v
 }
 
+// GetLastClear returns the LastClear field value if set, zero value otherwise.
+func (o *VerificationStreamError) GetLastClear() LastClearResult {
+	if o == nil || IsNil(o.LastClear) {
+		var ret LastClearResult
+		return ret
+	}
+	return *o.LastClear
+}
+
+// GetLastClearOk returns a tuple with the LastClear field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationStreamError) GetLastClearOk() (*LastClearResult, bool) {
+	if o == nil || IsNil(o.LastClear) {
+		return nil, false
+	}
+	return o.LastClear, true
+}
+
+// HasLastClear returns a boolean if a field has been set.
+func (o *VerificationStreamError) HasLastClear() bool {
+	if o != nil && !IsNil(o.LastClear) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastClear gets a reference to the given LastClearResult and assigns it to the LastClear field.
+func (o *VerificationStreamError) SetLastClear(v LastClearResult) {
+	o.LastClear = &v
+}
+
 // GetRemainingCredits returns the RemainingCredits field value if set, zero value otherwise.
 func (o *VerificationStreamError) GetRemainingCredits() float32 {
 	if o == nil || IsNil(o.RemainingCredits) {
@@ -129,6 +164,38 @@ func (o *VerificationStreamError) HasRemainingCredits() bool {
 // SetRemainingCredits gets a reference to the given float32 and assigns it to the RemainingCredits field.
 func (o *VerificationStreamError) SetRemainingCredits(v float32) {
 	o.RemainingCredits = &v
+}
+
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *VerificationStreamError) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationStreamError) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *VerificationStreamError) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *VerificationStreamError) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
 }
 
 // GetStatus returns the Status field value if set, zero value otherwise.
@@ -199,8 +266,14 @@ func (o VerificationStreamError) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
 	toSerialize["error"] = o.Error
+	if !IsNil(o.LastClear) {
+		toSerialize["lastClear"] = o.LastClear
+	}
 	if !IsNil(o.RemainingCredits) {
 		toSerialize["remainingCredits"] = o.RemainingCredits
+	}
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
@@ -253,7 +326,9 @@ func (o *VerificationStreamError) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "code")
 		delete(additionalProperties, "error")
+		delete(additionalProperties, "lastClear")
 		delete(additionalProperties, "remainingCredits")
+		delete(additionalProperties, "retryAfterSeconds")
 		delete(additionalProperties, "status")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties

@@ -22,8 +22,11 @@ var _ MappedNullable = &BatchVerificationError{}
 // BatchVerificationError struct for BatchVerificationError
 type BatchVerificationError struct {
 	Code string `json:"code"`
+	LastClear *LastClearResult `json:"lastClear,omitempty"`
 	Message string `json:"message"`
 	RemainingCredits *float32 `json:"remainingCredits,omitempty"`
+	// Seconds to wait before sending the request again; the same as the Retry-After header.
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
 	AdditionalProperties map[string]interface{}
 }
@@ -72,6 +75,38 @@ func (o *BatchVerificationError) GetCodeOk() (*string, bool) {
 // SetCode sets field value
 func (o *BatchVerificationError) SetCode(v string) {
 	o.Code = v
+}
+
+// GetLastClear returns the LastClear field value if set, zero value otherwise.
+func (o *BatchVerificationError) GetLastClear() LastClearResult {
+	if o == nil || IsNil(o.LastClear) {
+		var ret LastClearResult
+		return ret
+	}
+	return *o.LastClear
+}
+
+// GetLastClearOk returns a tuple with the LastClear field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BatchVerificationError) GetLastClearOk() (*LastClearResult, bool) {
+	if o == nil || IsNil(o.LastClear) {
+		return nil, false
+	}
+	return o.LastClear, true
+}
+
+// HasLastClear returns a boolean if a field has been set.
+func (o *BatchVerificationError) HasLastClear() bool {
+	if o != nil && !IsNil(o.LastClear) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastClear gets a reference to the given LastClearResult and assigns it to the LastClear field.
+func (o *BatchVerificationError) SetLastClear(v LastClearResult) {
+	o.LastClear = &v
 }
 
 // GetMessage returns the Message field value
@@ -130,6 +165,38 @@ func (o *BatchVerificationError) SetRemainingCredits(v float32) {
 	o.RemainingCredits = &v
 }
 
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *BatchVerificationError) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BatchVerificationError) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *BatchVerificationError) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *BatchVerificationError) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
 // GetUpdatedAt returns the UpdatedAt field value
 func (o *BatchVerificationError) GetUpdatedAt() time.Time {
 	if o == nil {
@@ -165,9 +232,15 @@ func (o BatchVerificationError) MarshalJSON() ([]byte, error) {
 func (o BatchVerificationError) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["code"] = o.Code
+	if !IsNil(o.LastClear) {
+		toSerialize["lastClear"] = o.LastClear
+	}
 	toSerialize["message"] = o.Message
 	if !IsNil(o.RemainingCredits) {
 		toSerialize["remainingCredits"] = o.RemainingCredits
+	}
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
 	toSerialize["updatedAt"] = o.UpdatedAt
 
@@ -216,8 +289,10 @@ func (o *BatchVerificationError) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "code")
+		delete(additionalProperties, "lastClear")
 		delete(additionalProperties, "message")
 		delete(additionalProperties, "remainingCredits")
+		delete(additionalProperties, "retryAfterSeconds")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties
 	}

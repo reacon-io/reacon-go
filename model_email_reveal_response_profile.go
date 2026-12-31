@@ -36,6 +36,7 @@ type EmailRevealResponseProfile struct {
 	Score float32 `json:"score"`
 	// Known values: VALID, CATCHALL, UNKNOWN, INVALID. Clients preserve future values.
 	Status string `json:"status"`
+	StatusCheckedAt NullableString `json:"status_checked_at,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
@@ -560,6 +561,48 @@ func (o *EmailRevealResponseProfile) SetStatus(v string) {
 	o.Status = v
 }
 
+// GetStatusCheckedAt returns the StatusCheckedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *EmailRevealResponseProfile) GetStatusCheckedAt() string {
+	if o == nil || IsNil(o.StatusCheckedAt.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.StatusCheckedAt.Get()
+}
+
+// GetStatusCheckedAtOk returns a tuple with the StatusCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *EmailRevealResponseProfile) GetStatusCheckedAtOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.StatusCheckedAt.Get(), o.StatusCheckedAt.IsSet()
+}
+
+// HasStatusCheckedAt returns a boolean if a field has been set.
+func (o *EmailRevealResponseProfile) HasStatusCheckedAt() bool {
+	if o != nil && o.StatusCheckedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetStatusCheckedAt gets a reference to the given NullableString and assigns it to the StatusCheckedAt field.
+func (o *EmailRevealResponseProfile) SetStatusCheckedAt(v string) {
+	o.StatusCheckedAt.Set(&v)
+}
+// SetStatusCheckedAtNil sets the value for StatusCheckedAt to be an explicit nil
+func (o *EmailRevealResponseProfile) SetStatusCheckedAtNil() {
+	o.StatusCheckedAt.Set(nil)
+}
+
+// UnsetStatusCheckedAt ensures that no value is present for StatusCheckedAt, not even an explicit nil
+func (o *EmailRevealResponseProfile) UnsetStatusCheckedAt() {
+	o.StatusCheckedAt.Unset()
+}
+
 // GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
 func (o *EmailRevealResponseProfile) GetUpdatedAt() string {
 	if o == nil || IsNil(o.UpdatedAt) {
@@ -633,6 +676,9 @@ func (o EmailRevealResponseProfile) ToMap() (map[string]interface{}, error) {
 	}
 	toSerialize["score"] = o.Score
 	toSerialize["status"] = o.Status
+	if o.StatusCheckedAt.IsSet() {
+		toSerialize["status_checked_at"] = o.StatusCheckedAt.Get()
+	}
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updated_at"] = o.UpdatedAt
 	}
@@ -700,6 +746,7 @@ func (o *EmailRevealResponseProfile) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "position")
 		delete(additionalProperties, "score")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "status_checked_at")
 		delete(additionalProperties, "updated_at")
 		o.AdditionalProperties = additionalProperties
 	}

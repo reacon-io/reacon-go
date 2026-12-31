@@ -475,26 +475,30 @@ paths:
       description: "Lists emails. sources is deprecated and always empty, and sourcesLimit\
         \ is ignored: use listEmailMentions for the sources. Every email carries active_sources,\
         \ the number of distinct pages that showed it recently (currently the last\
-        \ 30 days), or null when unknown. Until your team reveals an email, email,\
-        \ last_name, full_name, position and linkedin are null, and updated_at repeats\
-        \ created_at; category and status stay; first_name stays unless it could be\
-        \ a last name or an address, then it is null. position_known and linkedin_known\
-        \ say whether a job title and a LinkedIn profile are known. The free plan\
-        \ lists only the first emails of a domain, the same ones it can reveal: nextCursor\
-        \ is null at that point, a larger limit is cut there, and a cursor or an offset\
-        \ after it answers 403 with code FREE_TIER_LIMITATION. Without a running paid\
-        \ plan or paid credits, the person who owns the API key may first have to\
-        \ verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED.\
-        \ total is the number of emails known at the domain, and limitedByPlan is\
-        \ true when the page ends at that point and there are more. Listing is free;\
-        \ revealing an email costs credits. onlyIfFree is deprecated and ignored.\
-        \ HTTP 402 is deprecated here and no longer sent. At least 15 requests per\
-        \ second and 500 per minute are accepted per API key. On a domain with a very\
-        \ large number of people, a search that takes too long answers 503 with code\
-        \ SEARCH_BUSY and Retry-After. The nextCursor value is null at the end. A\
-        \ cursor that is no longer valid answers 400 with code INVALID_CURSOR: start\
-        \ again without a cursor. X-Reacon-Cursor overrides cursor; when both limits\
-        \ are present, the smaller limit applies."
+        \ 30 days), or null when unknown. status_checked_at is the day of the check\
+        \ behind the status (midnight UTC), or null when unknown and until your team\
+        \ reveals the email: check an address again when it is older than 30 days.\
+        \ For an address that your team paid to check, status is the newest clear\
+        \ result. Until your team reveals an email, email, last_name, full_name, position\
+        \ and linkedin are null, and updated_at repeats created_at; category and status\
+        \ stay; first_name stays unless it could be a last name or an address, then\
+        \ it is null. position_known and linkedin_known say whether a job title and\
+        \ a LinkedIn profile are known. The free plan lists only the first emails\
+        \ of a domain, the same ones it can reveal: nextCursor is null at that point,\
+        \ a larger limit is cut there, and a cursor or an offset after it answers\
+        \ 403 with code FREE_TIER_LIMITATION. Without a running paid plan or paid\
+        \ credits, the person who owns the API key may first have to verify a phone\
+        \ number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED. total\
+        \ is the number of emails known at the domain, and limitedByPlan is true when\
+        \ the page ends at that point and there are more. Listing is free; revealing\
+        \ an email costs credits. onlyIfFree is deprecated and ignored. HTTP 402 is\
+        \ deprecated here and no longer sent. At least 15 requests per second and\
+        \ 500 per minute are accepted per API key. On a domain with a very large number\
+        \ of people, a search that takes too long answers 503 with code SEARCH_BUSY\
+        \ and Retry-After. The nextCursor value is null at the end. A cursor that\
+        \ is no longer valid answers 400 with code INVALID_CURSOR: start again without\
+        \ a cursor. X-Reacon-Cursor overrides cursor; when both limits are present,\
+        \ the smaller limit applies."
       operationId: listEmails
       parameters:
       - explode: true
@@ -1606,8 +1610,9 @@ paths:
       x-reacon-service: public-api
   /v1/name/schemas:
     get:
-      description: Returns name patterns ranked by score. domain is required and validated;
-        optional first and last query fields do not alter this static pattern list.
+      description: "Returns the address patterns of this company, most likely first.\
+        \ seen is how many of its known addresses use the pattern. domain is required\
+        \ and validated; optional first and last query fields do not alter the list."
       operationId: listNamePatterns
       parameters:
       - explode: true
@@ -1685,13 +1690,25 @@ paths:
       x-reacon-service: public-api
   /v1/name/verify:
     get:
-      description: "Verifies candidate addresses built from sanitized first and last\
-        \ names. JSON returns patterns, globalStages and results. With Accept: text/event-stream,\
-        \ events contain stages or individual pattern verdicts; ordinary completion\
-        \ is clean EOF, with no aggregate final marker. When no candidates can be\
-        \ built, the stream instead emits a result envelope and ends. Errors can describe\
-        \ individual candidates; an error event is not universally terminal. The operation\
-        \ may consume credits; never reconnect or replay automatically."
+      description: "Checks up to 6 likely addresses of one person, in the order the\
+        \ company usually writes its addresses. It costs 1 credit when an address\
+        \ is confirmed (verdict deliverable), at most once per team and calendar month\
+        \ (UTC), and nothing otherwise. accepts_all means the company takes every\
+        \ address, so none can be confirmed; unknown means no clear answer. JSON returns\
+        \ patterns, globalStages and results. When the mail server has not answered\
+        \ after about 20 seconds, JSON returns HTTP 202 with state and retryAfterSeconds,\
+        \ and every verdict unknown: always look at the HTTP status, because these\
+        \ results are not final: do not store them, and send the same request again\
+        \ to join the check. A 202 is never charged. HTTP 429 and 503 carry Retry-After;\
+        \ at least 15 requests per second and 500 per minute are accepted per API\
+        \ key. With Accept: text/event-stream, events contain stages or individual\
+        \ pattern verdicts; ordinary completion is clean EOF, with no aggregate final\
+        \ marker. When no candidates can be built, the stream instead emits a result\
+        \ envelope and ends. An error event ends the stream. The operation may consume\
+        \ credits; never reconnect or replay automatically. Without a running paid\
+        \ plan or paid credits, the person who owns the API key may first have to\
+        \ verify a phone number: then the answer is 403 with code PHONE_VERIFICATION_REQUIRED,\
+        \ and nothing is charged."
       operationId: verifyName
       parameters:
       - explode: true
@@ -1744,6 +1761,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/NameVerificationResponse"
           description: Successful response
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NameVerificationResponse"
+          description: Successful response
         "400":
           content:
             application/json:
@@ -1786,6 +1809,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -1809,12 +1838,12 @@ paths:
         - NameVerificationItem
         - NameVerificationEmptyFinal
         - VerificationStreamError
-        itemErrors: true
         negotiation:
           header: Accept
           value: text/event-stream
         reconnect: false
-        terminalProperties: []
+        terminalProperties:
+        - error
   /v1/origin-installations/segment:
     post:
       description: "Creates a signing identity for Segment-origin requests. The response\
@@ -15358,8 +15387,22 @@ paths:
       description: "Returns a final JSON aggregate by default. Accept: text/event-stream\
         \ selects a finite stream of unnamed data events. Events carry a stage, state,\
         \ result or error; there is no kind field or [DONE] marker on this endpoint.\
-        \ A result or error is terminal. Verification may consume credits and must\
-        \ not be automatically retried or reconnected."
+        \ A result or error is terminal. When the mail server has not answered after\
+        \ about 20 seconds, JSON returns HTTP 202 with state and retryAfterSeconds:\
+        \ the check goes on, and the same request sent again after that time joins\
+        \ it. Always look at the HTTP status: the result in a 202 is not final. It\
+        \ says risky and unresolved only because nothing is known yet, so do not store\
+        \ it. It is never charged and never saved to a lead. An address costs 1 credit\
+        \ at most once per team and calendar month (UTC), whoever asks. An answer\
+        \ that is not clear costs nothing, and neither does an address at a company\
+        \ whose server accepts every address. A stream ends after 45 minutes at the\
+        \ latest, with the error REQUEST_TIMEOUT. HTTP 429 and 503 carry Retry-After:\
+        \ RATE_LIMITED (at least 10 requests per second and 300 addresses per minute\
+        \ are accepted per API key), QUEUE_FULL, and MAILBOX_CHECKS_OFF while mailbox\
+        \ checks are switched off. Without a running paid plan or paid credits, the\
+        \ person who owns the API key may first have to verify a phone number: then\
+        \ the answer is 403 with code PHONE_VERIFICATION_REQUIRED, and nothing is\
+        \ charged."
       operationId: verifyEmail
       parameters:
       - explode: true
@@ -15399,6 +15442,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/VerificationResponse"
           description: Successful response
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerificationResponse"
+          description: Successful response
         "400":
           content:
             application/json:
@@ -15417,6 +15466,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 402 error
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 403 error
         "422":
           content:
             application/json:
@@ -15435,6 +15490,18 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 502 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         "504":
           content:
             application/json:
@@ -15472,9 +15539,20 @@ paths:
         - error
   /v1/verify/batch:
     post:
-      description: Processes email addresses sequentially. A successful HTTP 200 response
-        contains per-item results or errors. Do not replay the whole batch when only
-        one item fails. This operation may consume credits.
+      description: "Checks a list of email addresses. A successful HTTP 200 response\
+        \ contains a result, pending or error per item, in the order sent. Items with\
+        \ pending have no result yet and are not charged. Send only those again. Every\
+        \ address counts for the limit per minute; in a longer list the addresses\
+        \ beyond that limit are not checked and get the item error RATE_LIMITED. Lists\
+        \ of up to 100 are answered in about 20 seconds, any list within a minute:\
+        \ an address that is not finished by then has the item error REQUEST_TIMEOUT.\
+        \ This operation may consume credits. An item with the error REQUEST_TIMEOUT\
+        \ was not finished in time: a check that has begun goes on, and is charged\
+        \ once when it ends with a clear answer. Send the address again to read the\
+        \ result; within the same calendar month (UTC) that is free. Without a running\
+        \ paid plan or paid credits, the person who owns the API key may first have\
+        \ to verify a phone number: then each item has the error PHONE_VERIFICATION_REQUIRED,\
+        \ and nothing is charged."
       operationId: verifyBatch
       parameters: []
       requestBody:
@@ -15514,6 +15592,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
           description: HTTP 500 error
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: HTTP 503 error
         default:
           content:
             application/json:
@@ -15631,10 +15715,14 @@ components:
           message: message
         - code: code
           message: message
+        lastClear:
+          checkedAt: 2000-01-23T04:56:07.000+00:00
+          status: status
         message: message
         remainingCredits: 5.962133916683182
         requestId: requestId
-        statusCode: 5
+        retryAfterSeconds: 1
+        statusCode: 2
         updatedAt: 2000-01-23T04:56:07.000+00:00
       properties:
         code:
@@ -15647,12 +15735,19 @@ components:
           items:
             $ref: "#/components/schemas/ApiValidationIssue"
           type: array
+        lastClear:
+          $ref: "#/components/schemas/LastClearResult"
         message:
           type: string
         remainingCredits:
           type: number
         requestId:
           type: string
+        retryAfterSeconds:
+          description: Seconds to wait before sending the request again; the same
+            as the Retry-After header.
+          minimum: 1
+          type: integer
         statusCode:
           type: integer
         updatedAt:
@@ -15722,16 +15817,27 @@ components:
       additionalProperties: true
       example:
         code: code
+        lastClear:
+          checkedAt: 2000-01-23T04:56:07.000+00:00
+          status: status
         message: message
         remainingCredits: 0.8008281904610115
+        retryAfterSeconds: 1
         updatedAt: 2000-01-23T04:56:07.000+00:00
       properties:
         code:
           type: string
+        lastClear:
+          $ref: "#/components/schemas/LastClearResult"
         message:
           type: string
         remainingCredits:
           type: number
+        retryAfterSeconds:
+          description: Seconds to wait before sending the request again; the same
+            as the Retry-After header.
+          minimum: 1
+          type: integer
         updatedAt:
           format: date-time
           type: string
@@ -15742,21 +15848,38 @@ components:
       type: object
     BatchVerificationItem:
       additionalProperties: true
-      description: Each item has either result or error. An item failure does not
-        change the batch HTTP 200 status.
+      description: "Each item has one of result, pending or error. pending means the\
+        \ mail server has not answered yet: send that address again after retryAfterSeconds.\
+        \ An item failure does not change the batch HTTP 200 status."
       example:
         email: email
         error:
           code: code
+          lastClear:
+            checkedAt: 2000-01-23T04:56:07.000+00:00
+            status: status
           message: message
           remainingCredits: 0.8008281904610115
+          retryAfterSeconds: 1
+          updatedAt: 2000-01-23T04:56:07.000+00:00
+        pending:
+          message: message
+          nextRetryAt: 2000-01-23T04:56:07.000+00:00
+          retryAfterSeconds: 1
+          state: state
           updatedAt: 2000-01-23T04:56:07.000+00:00
         result:
           acceptsAll: true
+          answer: answer
           cached: true
           cachePolicy: cachePolicy
           catchAll: true
+          checkedAt: 2000-01-23T04:56:07.000+00:00
           disposable: true
+          disposableChecked: true
+          lastClear:
+            checkedAt: 2000-01-23T04:56:07.000+00:00
+            status: status
           mxHost: mxHost
           resolvedIp: resolvedIp
           score: 0.8008281904610115
@@ -15782,6 +15905,8 @@ components:
           type: string
         error:
           $ref: "#/components/schemas/BatchVerificationError"
+        pending:
+          $ref: "#/components/schemas/VerificationPending"
         result:
           $ref: "#/components/schemas/VerificationResult"
         stages:
@@ -15824,15 +15949,31 @@ components:
         - email: email
           error:
             code: code
+            lastClear:
+              checkedAt: 2000-01-23T04:56:07.000+00:00
+              status: status
             message: message
             remainingCredits: 0.8008281904610115
+            retryAfterSeconds: 1
+            updatedAt: 2000-01-23T04:56:07.000+00:00
+          pending:
+            message: message
+            nextRetryAt: 2000-01-23T04:56:07.000+00:00
+            retryAfterSeconds: 1
+            state: state
             updatedAt: 2000-01-23T04:56:07.000+00:00
           result:
             acceptsAll: true
+            answer: answer
             cached: true
             cachePolicy: cachePolicy
             catchAll: true
+            checkedAt: 2000-01-23T04:56:07.000+00:00
             disposable: true
+            disposableChecked: true
+            lastClear:
+              checkedAt: 2000-01-23T04:56:07.000+00:00
+              status: status
             mxHost: mxHost
             resolvedIp: resolvedIp
             score: 0.8008281904610115
@@ -15855,15 +15996,31 @@ components:
         - email: email
           error:
             code: code
+            lastClear:
+              checkedAt: 2000-01-23T04:56:07.000+00:00
+              status: status
             message: message
             remainingCredits: 0.8008281904610115
+            retryAfterSeconds: 1
+            updatedAt: 2000-01-23T04:56:07.000+00:00
+          pending:
+            message: message
+            nextRetryAt: 2000-01-23T04:56:07.000+00:00
+            retryAfterSeconds: 1
+            state: state
             updatedAt: 2000-01-23T04:56:07.000+00:00
           result:
             acceptsAll: true
+            answer: answer
             cached: true
             cachePolicy: cachePolicy
             catchAll: true
+            checkedAt: 2000-01-23T04:56:07.000+00:00
             disposable: true
+            disposableChecked: true
+            lastClear:
+              checkedAt: 2000-01-23T04:56:07.000+00:00
+              status: status
             mxHost: mxHost
             resolvedIp: resolvedIp
             score: 0.8008281904610115
@@ -15994,11 +16151,17 @@ components:
     CapabilityEmailFound:
       additionalProperties: true
       example:
+        checkedAt: 2000-01-23T04:56:07.000+00:00
         confidence: 1.4658129805029452
         email: email
         freshness: freshness
         status: status
       properties:
+        checkedAt:
+          description: "The day of the check behind the status, as midnight UTC. Missing\
+            \ when it is not known."
+          format: date-time
+          type: string
         confidence:
           type: number
         email:
@@ -17058,6 +17221,7 @@ components:
             source_url: source_url
           sourcesNextCursor: sourcesNextCursor
           status: status
+          status_checked_at: status_checked_at
           updated_at: updated_at
         - active_sources: 0
           category: category
@@ -17091,6 +17255,7 @@ components:
             source_url: source_url
           sourcesNextCursor: sourcesNextCursor
           status: status
+          status_checked_at: status_checked_at
           updated_at: updated_at
         total: 1
       properties:
@@ -17143,6 +17308,7 @@ components:
           position: position
           score: 6.027456183070403
           status: status
+          status_checked_at: status_checked_at
           updated_at: updated_at
       properties:
         mentions:
@@ -17289,6 +17455,7 @@ components:
           verification:
             confidence_score: 6.027456183070403
             status: status
+            verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         lead:
           $ref: "#/components/schemas/GetLeadResponse_lead"
@@ -19329,6 +19496,7 @@ components:
         executionId: executionId
         mode: mode
         output:
+          checkedAt: 2000-01-23T04:56:07.000+00:00
           confidence: 1.4658129805029452
           email: email
           freshness: freshness
@@ -20001,6 +20169,29 @@ components:
       required:
       - providers
       type: object
+    LastClearResult:
+      additionalProperties: true
+      description: "Sent when the mail server gave no clear answer this time: the\
+        \ newest clear result, for an address your team paid for. checkedAt is the\
+        \ day of that check (midnight UTC)."
+      example:
+        checkedAt: 2000-01-23T04:56:07.000+00:00
+        status: status
+      properties:
+        checkedAt:
+          format: date-time
+          type: string
+        status:
+          description: "Known values: deliverable, undeliverable, accepts_all. Clients\
+            \ preserve future values."
+          type: string
+          x-extensible-enum:
+          - deliverable
+          - undeliverable
+          - accepts_all
+      required:
+      - status
+      type: object
     LeadExport:
       items:
         $ref: "#/components/schemas/LeadExport_inner"
@@ -20071,6 +20262,7 @@ components:
           verification:
             confidence_score: 6.027456183070403
             status: status
+            verified_at: 2000-01-23T04:56:07.000+00:00
         - company:
             addresses:
             - "{}"
@@ -20111,6 +20303,7 @@ components:
           verification:
             confidence_score: 6.027456183070403
             status: status
+            verified_at: 2000-01-23T04:56:07.000+00:00
         totalCount: 1
       properties:
         groupTotals:
@@ -32067,11 +32260,14 @@ components:
       example:
         pattern: pattern
         score: 0.8008281904610115
+        seen: 6
       properties:
         pattern:
           type: string
         score:
           type: number
+        seen:
+          type: integer
       required:
       - pattern
       - score
@@ -32082,8 +32278,10 @@ components:
         items:
         - pattern: pattern
           score: 0.8008281904610115
+          seen: 6
         - pattern: pattern
           score: 0.8008281904610115
+          seen: 6
       properties:
         items:
           items:
@@ -32107,12 +32305,22 @@ components:
     NameVerificationItem:
       additionalProperties: true
       example:
+        checkedAt: 2000-01-23T04:56:07.000+00:00
+        email: email
         error: error
         id: id
         updatedAt: 2000-01-23T04:56:07.000+00:00
         verdict: verdict
       properties:
+        checkedAt:
+          format: date-time
+          type: string
+        email:
+          type: string
         error:
+          deprecated: true
+          description: "No longer sent: verdict unknown says that an address could\
+            \ not be checked."
           type: string
         id:
           type: string
@@ -32120,12 +32328,14 @@ components:
           format: date-time
           type: string
         verdict:
-          description: "Known values: deliverable, undeliverable. Clients preserve\
-            \ future values."
+          description: "Known values: deliverable, undeliverable, accepts_all, unknown.\
+            \ Clients preserve future values."
           type: string
           x-extensible-enum:
           - deliverable
           - undeliverable
+          - accepts_all
+          - unknown
       required:
       - id
       - updatedAt
@@ -32149,25 +32359,41 @@ components:
           mxHost: mxHost
           stage: stage
           updatedAt: 2000-01-23T04:56:07.000+00:00
+        message: message
+        nextRetryAt: 2000-01-23T04:56:07.000+00:00
         patterns:
         - pattern: pattern
           score: 0.8008281904610115
+          seen: 6
         - pattern: pattern
           score: 0.8008281904610115
+          seen: 6
         results:
-        - error: error
+        - checkedAt: 2000-01-23T04:56:07.000+00:00
+          email: email
+          error: error
           id: id
           updatedAt: 2000-01-23T04:56:07.000+00:00
           verdict: verdict
-        - error: error
+        - checkedAt: 2000-01-23T04:56:07.000+00:00
+          email: email
+          error: error
           id: id
           updatedAt: 2000-01-23T04:56:07.000+00:00
           verdict: verdict
+        retryAfterSeconds: 0
+        state: state
+        updatedAt: 2000-01-23T04:56:07.000+00:00
       properties:
         globalStages:
           items:
             $ref: "#/components/schemas/VerificationStage"
           type: array
+        message:
+          type: string
+        nextRetryAt:
+          format: date-time
+          type: string
         patterns:
           items:
             $ref: "#/components/schemas/NamePattern"
@@ -32176,6 +32402,18 @@ components:
           items:
             $ref: "#/components/schemas/NameVerificationItem"
           type: array
+        retryAfterSeconds:
+          type: integer
+        state:
+          description: "Known values: queued, processing. Clients preserve future\
+            \ values."
+          type: string
+          x-extensible-enum:
+          - queued
+          - processing
+        updatedAt:
+          format: date-time
+          type: string
       required:
       - globalStages
       - patterns
@@ -33393,6 +33631,12 @@ components:
         updatedAt:
           format: date-time
           type: string
+        verificationCheckedAt:
+          description: "The day of the check behind verificationStatus, as midnight\
+            \ UTC. Check an address again when it is older than 30 days."
+          format: date-time
+          nullable: true
+          type: string
         verificationStatus:
           nullable: true
           type: string
@@ -33777,6 +34021,12 @@ components:
           type: array
         updatedAt:
           format: date-time
+          type: string
+        verificationCheckedAt:
+          description: "The day of the check behind verificationStatus, as midnight\
+            \ UTC. Check an address again when it is older than 30 days."
+          format: date-time
+          nullable: true
           type: string
         verificationStatus:
           nullable: true
@@ -34727,6 +34977,12 @@ components:
         updatedAt:
           format: date-time
           type: string
+        verificationCheckedAt:
+          description: "The day of the check behind verificationStatus, as midnight\
+            \ UTC. Check an address again when it is older than 30 days."
+          format: date-time
+          nullable: true
+          type: string
         verificationStatus:
           nullable: true
           type: string
@@ -35361,6 +35617,12 @@ components:
           nullable: true
           type: string
         position:
+          nullable: true
+          type: string
+        verificationCheckedAt:
+          description: "The day of the check behind verificationStatus, as midnight\
+            \ UTC. Check an address again when it is older than 30 days."
+          format: date-time
           nullable: true
           type: string
         verificationStatus:
@@ -37109,6 +37371,7 @@ components:
           verification:
             confidence_score: 6.027456183070403
             status: status
+            verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         lead:
           $ref: "#/components/schemas/UpdateLeadResponse_lead"
@@ -37139,6 +37402,42 @@ components:
           type: string
       required:
       - result
+      - updatedAt
+      type: object
+    VerificationPending:
+      additionalProperties: true
+      example:
+        message: message
+        nextRetryAt: 2000-01-23T04:56:07.000+00:00
+        retryAfterSeconds: 1
+        state: state
+        updatedAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        message:
+          type: string
+        nextRetryAt:
+          description: "When the mail server is asked again, if it said \"later\"."
+          format: date-time
+          type: string
+        retryAfterSeconds:
+          description: Seconds to wait before sending the request again; the same
+            as the Retry-After header.
+          minimum: 1
+          type: integer
+        state:
+          description: "Only while the check is not finished: queued or processing.\
+            \ Clients preserve future values."
+          type: string
+          x-extensible-enum:
+          - queued
+          - processing
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+      - message
+      - retryAfterSeconds
+      - state
       - updatedAt
       type: object
     VerificationProgress:
@@ -37185,16 +37484,25 @@ components:
     VerificationResponse:
       additionalProperties: true
       example:
+        message: message
+        nextRetryAt: 2000-01-23T04:56:07.000+00:00
         result:
           acceptsAll: true
+          answer: answer
           cached: true
           cachePolicy: cachePolicy
           catchAll: true
+          checkedAt: 2000-01-23T04:56:07.000+00:00
           disposable: true
+          disposableChecked: true
+          lastClear:
+            checkedAt: 2000-01-23T04:56:07.000+00:00
+            status: status
           mxHost: mxHost
           resolvedIp: resolvedIp
           score: 0.8008281904610115
           status: status
+        retryAfterSeconds: 1
         stages:
         - cached: true
           ips:
@@ -37210,14 +37518,33 @@ components:
           mxHost: mxHost
           stage: stage
           updatedAt: 2000-01-23T04:56:07.000+00:00
+        state: state
         updatedAt: 2000-01-23T04:56:07.000+00:00
       properties:
+        message:
+          type: string
+        nextRetryAt:
+          description: "When the mail server is asked again, if it said \"later\"."
+          format: date-time
+          type: string
         result:
           $ref: "#/components/schemas/VerificationResult"
+        retryAfterSeconds:
+          description: Seconds to wait before sending the request again; the same
+            as the Retry-After header.
+          minimum: 1
+          type: integer
         stages:
           items:
             $ref: "#/components/schemas/VerificationStage"
           type: array
+        state:
+          description: "Only while the check is not finished: queued or processing.\
+            \ Clients preserve future values."
+          type: string
+          x-extensible-enum:
+          - queued
+          - processing
         updatedAt:
           format: date-time
           type: string
@@ -37230,10 +37557,16 @@ components:
       additionalProperties: true
       example:
         acceptsAll: true
+        answer: answer
         cached: true
         cachePolicy: cachePolicy
         catchAll: true
+        checkedAt: 2000-01-23T04:56:07.000+00:00
         disposable: true
+        disposableChecked: true
+        lastClear:
+          checkedAt: 2000-01-23T04:56:07.000+00:00
+          status: status
         mxHost: mxHost
         resolvedIp: resolvedIp
         score: 0.8008281904610115
@@ -37242,6 +37575,17 @@ components:
         acceptsAll:
           nullable: true
           type: boolean
+        answer:
+          description: "What the mail server said about the address. Missing on older\
+            \ stored results. Known values: accepted, recipient_invalid, route_blocked,\
+            \ retryable, unresolved. Clients preserve future values."
+          type: string
+          x-extensible-enum:
+          - accepted
+          - recipient_invalid
+          - route_blocked
+          - retryable
+          - unresolved
         cached:
           type: boolean
         cachePolicy:
@@ -37254,8 +37598,22 @@ components:
           - 1m
         catchAll:
           type: boolean
+        checkedAt:
+          description: When the mail server was asked. Earlier than the request when
+            cached is true; only the day (midnight UTC) when it was not a check of
+            your team.
+          format: date-time
+          type: string
         disposable:
+          description: "Whether the domain is known for throwaway addresses. False\
+            \ also when that was not tested: read disposableChecked first."
           type: boolean
+        disposableChecked:
+          description: "Whether disposable was really tested. When it is false or\
+            \ missing, disposable says nothing."
+          type: boolean
+        lastClear:
+          $ref: "#/components/schemas/LastClearResult"
         mxHost:
           type: string
         resolvedIp:
@@ -37316,8 +37674,15 @@ components:
           type: string
         error:
           type: string
+        lastClear:
+          $ref: "#/components/schemas/LastClearResult"
         remainingCredits:
           type: number
+        retryAfterSeconds:
+          description: Seconds to wait before sending the request again; the same
+            as the Retry-After header.
+          minimum: 1
+          type: integer
         status:
           type: integer
         updatedAt:
@@ -38254,6 +38619,7 @@ components:
           source_url: source_url
         sourcesNextCursor: sourcesNextCursor
         status: status
+        status_checked_at: status_checked_at
         updated_at: updated_at
       properties:
         active_sources:
@@ -38319,6 +38685,9 @@ components:
           - CATCHALL
           - UNKNOWN
           - INVALID
+        status_checked_at:
+          nullable: true
+          type: string
         updated_at:
           type: string
       required:
@@ -38349,6 +38718,7 @@ components:
         position: position
         score: 6.027456183070403
         status: status
+        status_checked_at: status_checked_at
         updated_at: updated_at
       properties:
         active_sources:
@@ -38396,6 +38766,9 @@ components:
           - CATCHALL
           - UNKNOWN
           - INVALID
+        status_checked_at:
+          nullable: true
+          type: string
         updated_at:
           type: string
       required:
@@ -38550,11 +38923,16 @@ components:
       example:
         confidence_score: 6.027456183070403
         status: status
+        verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         confidence_score:
           nullable: true
           type: number
         status:
+          nullable: true
+          type: string
+        verified_at:
+          format: date-time
           nullable: true
           type: string
       required:
@@ -38603,6 +38981,7 @@ components:
         verification:
           confidence_score: 6.027456183070403
           status: status
+          verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         company:
           $ref: "#/components/schemas/GetLeadResponse_lead_company"
@@ -39058,6 +39437,7 @@ components:
         verification:
           confidence_score: 6.027456183070403
           status: status
+          verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         company:
           $ref: "#/components/schemas/LeadExport_inner_company"
@@ -39193,6 +39573,7 @@ components:
         verification:
           confidence_score: 6.027456183070403
           status: status
+          verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         company:
           $ref: "#/components/schemas/LeadPage_results_inner_company"
@@ -42254,6 +42635,7 @@ components:
         verification:
           confidence_score: 6.027456183070403
           status: status
+          verified_at: 2000-01-23T04:56:07.000+00:00
       properties:
         company:
           $ref: "#/components/schemas/CreateLeadRequest_company"

@@ -35,6 +35,8 @@ type ProductCreatedLead struct {
 	Position NullableString `json:"position"`
 	Tags []*string `json:"tags"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	// The day of the check behind verificationStatus, as midnight UTC. Check an address again when it is older than 30 days.
+	VerificationCheckedAt NullableTime `json:"verificationCheckedAt,omitempty"`
 	VerificationStatus NullableString `json:"verificationStatus"`
 	AdditionalProperties map[string]interface{}
 }
@@ -383,6 +385,48 @@ func (o *ProductCreatedLead) SetUpdatedAt(v time.Time) {
 	o.UpdatedAt = v
 }
 
+// GetVerificationCheckedAt returns the VerificationCheckedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ProductCreatedLead) GetVerificationCheckedAt() time.Time {
+	if o == nil || IsNil(o.VerificationCheckedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.VerificationCheckedAt.Get()
+}
+
+// GetVerificationCheckedAtOk returns a tuple with the VerificationCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ProductCreatedLead) GetVerificationCheckedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VerificationCheckedAt.Get(), o.VerificationCheckedAt.IsSet()
+}
+
+// HasVerificationCheckedAt returns a boolean if a field has been set.
+func (o *ProductCreatedLead) HasVerificationCheckedAt() bool {
+	if o != nil && o.VerificationCheckedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVerificationCheckedAt gets a reference to the given NullableTime and assigns it to the VerificationCheckedAt field.
+func (o *ProductCreatedLead) SetVerificationCheckedAt(v time.Time) {
+	o.VerificationCheckedAt.Set(&v)
+}
+// SetVerificationCheckedAtNil sets the value for VerificationCheckedAt to be an explicit nil
+func (o *ProductCreatedLead) SetVerificationCheckedAtNil() {
+	o.VerificationCheckedAt.Set(nil)
+}
+
+// UnsetVerificationCheckedAt ensures that no value is present for VerificationCheckedAt, not even an explicit nil
+func (o *ProductCreatedLead) UnsetVerificationCheckedAt() {
+	o.VerificationCheckedAt.Unset()
+}
+
 // GetVerificationStatus returns the VerificationStatus field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *ProductCreatedLead) GetVerificationStatus() string {
@@ -435,6 +479,9 @@ func (o ProductCreatedLead) ToMap() (map[string]interface{}, error) {
 	toSerialize["position"] = o.Position.Get()
 	toSerialize["tags"] = o.Tags
 	toSerialize["updatedAt"] = o.UpdatedAt
+	if o.VerificationCheckedAt.IsSet() {
+		toSerialize["verificationCheckedAt"] = o.VerificationCheckedAt.Get()
+	}
 	toSerialize["verificationStatus"] = o.VerificationStatus.Get()
 
 	for key, value := range o.AdditionalProperties {
@@ -501,6 +548,7 @@ func (o *ProductCreatedLead) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "position")
 		delete(additionalProperties, "tags")
 		delete(additionalProperties, "updatedAt")
+		delete(additionalProperties, "verificationCheckedAt")
 		delete(additionalProperties, "verificationStatus")
 		o.AdditionalProperties = additionalProperties
 	}
