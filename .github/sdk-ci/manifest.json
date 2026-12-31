@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "family": "go",
   "image": "golang@sha256:a688600ca24f8a4d3ca77f95b0dd40704a9fc787c826660eb7ba0b641b8b175d",
-  "packageVersion": "16.0.0-beta.1",
-  "canonicalVersion": "16.0.0-beta.1",
-  "contractSha256": "c128178c19f59706715220abef3e1c4316632da60cfaca43cd2ffa181f19c134",
+  "packageVersion": "17.0.0-beta.1",
+  "canonicalVersion": "17.0.0-beta.1",
+  "contractSha256": "27ff28fdfe9a94b226261e78721a7b5d2fe5ddacdbb1995ca57d5d562f20860f",
   "recordingIndexSha256": "063ea925b10d8c658ad6438e472ac62d1ffa0519b848cfa00f1a13e2d2906279",
   "recordedScenarios": 242,
   "files": {
