@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -22,6 +23,7 @@ var _ MappedNullable = &GetLeadResponseLeadVerification{}
 type GetLeadResponseLeadVerification struct {
 	ConfidenceScore NullableFloat32 `json:"confidence_score"`
 	Status NullableString `json:"status"`
+	VerifiedAt NullableTime `json:"verified_at,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -98,6 +100,48 @@ func (o *GetLeadResponseLeadVerification) SetStatus(v string) {
 	o.Status.Set(&v)
 }
 
+// GetVerifiedAt returns the VerifiedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *GetLeadResponseLeadVerification) GetVerifiedAt() time.Time {
+	if o == nil || IsNil(o.VerifiedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.VerifiedAt.Get()
+}
+
+// GetVerifiedAtOk returns a tuple with the VerifiedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *GetLeadResponseLeadVerification) GetVerifiedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VerifiedAt.Get(), o.VerifiedAt.IsSet()
+}
+
+// HasVerifiedAt returns a boolean if a field has been set.
+func (o *GetLeadResponseLeadVerification) HasVerifiedAt() bool {
+	if o != nil && o.VerifiedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVerifiedAt gets a reference to the given NullableTime and assigns it to the VerifiedAt field.
+func (o *GetLeadResponseLeadVerification) SetVerifiedAt(v time.Time) {
+	o.VerifiedAt.Set(&v)
+}
+// SetVerifiedAtNil sets the value for VerifiedAt to be an explicit nil
+func (o *GetLeadResponseLeadVerification) SetVerifiedAtNil() {
+	o.VerifiedAt.Set(nil)
+}
+
+// UnsetVerifiedAt ensures that no value is present for VerifiedAt, not even an explicit nil
+func (o *GetLeadResponseLeadVerification) UnsetVerifiedAt() {
+	o.VerifiedAt.Unset()
+}
+
 func (o GetLeadResponseLeadVerification) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -110,6 +154,9 @@ func (o GetLeadResponseLeadVerification) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["confidence_score"] = o.ConfidenceScore.Get()
 	toSerialize["status"] = o.Status.Get()
+	if o.VerifiedAt.IsSet() {
+		toSerialize["verified_at"] = o.VerifiedAt.Get()
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -156,6 +203,7 @@ func (o *GetLeadResponseLeadVerification) UnmarshalJSON(data []byte) (err error)
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "confidence_score")
 		delete(additionalProperties, "status")
+		delete(additionalProperties, "verified_at")
 		o.AdditionalProperties = additionalProperties
 	}
 

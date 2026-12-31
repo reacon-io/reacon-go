@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -29,6 +30,8 @@ type ProductPerson struct {
 	Location NullableString `json:"location"`
 	Phone NullableString `json:"phone"`
 	Position NullableString `json:"position"`
+	// The day of the check behind verificationStatus, as midnight UTC. Check an address again when it is older than 30 days.
+	VerificationCheckedAt NullableTime `json:"verificationCheckedAt,omitempty"`
 	VerificationStatus NullableString `json:"verificationStatus"`
 	AdditionalProperties map[string]interface{}
 }
@@ -292,6 +295,48 @@ func (o *ProductPerson) SetPosition(v string) {
 	o.Position.Set(&v)
 }
 
+// GetVerificationCheckedAt returns the VerificationCheckedAt field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ProductPerson) GetVerificationCheckedAt() time.Time {
+	if o == nil || IsNil(o.VerificationCheckedAt.Get()) {
+		var ret time.Time
+		return ret
+	}
+	return *o.VerificationCheckedAt.Get()
+}
+
+// GetVerificationCheckedAtOk returns a tuple with the VerificationCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ProductPerson) GetVerificationCheckedAtOk() (*time.Time, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.VerificationCheckedAt.Get(), o.VerificationCheckedAt.IsSet()
+}
+
+// HasVerificationCheckedAt returns a boolean if a field has been set.
+func (o *ProductPerson) HasVerificationCheckedAt() bool {
+	if o != nil && o.VerificationCheckedAt.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetVerificationCheckedAt gets a reference to the given NullableTime and assigns it to the VerificationCheckedAt field.
+func (o *ProductPerson) SetVerificationCheckedAt(v time.Time) {
+	o.VerificationCheckedAt.Set(&v)
+}
+// SetVerificationCheckedAtNil sets the value for VerificationCheckedAt to be an explicit nil
+func (o *ProductPerson) SetVerificationCheckedAtNil() {
+	o.VerificationCheckedAt.Set(nil)
+}
+
+// UnsetVerificationCheckedAt ensures that no value is present for VerificationCheckedAt, not even an explicit nil
+func (o *ProductPerson) UnsetVerificationCheckedAt() {
+	o.VerificationCheckedAt.Unset()
+}
+
 // GetVerificationStatus returns the VerificationStatus field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *ProductPerson) GetVerificationStatus() string {
@@ -337,6 +382,9 @@ func (o ProductPerson) ToMap() (map[string]interface{}, error) {
 	toSerialize["location"] = o.Location.Get()
 	toSerialize["phone"] = o.Phone.Get()
 	toSerialize["position"] = o.Position.Get()
+	if o.VerificationCheckedAt.IsSet() {
+		toSerialize["verificationCheckedAt"] = o.VerificationCheckedAt.Get()
+	}
 	toSerialize["verificationStatus"] = o.VerificationStatus.Get()
 
 	for key, value := range o.AdditionalProperties {
@@ -399,6 +447,7 @@ func (o *ProductPerson) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "location")
 		delete(additionalProperties, "phone")
 		delete(additionalProperties, "position")
+		delete(additionalProperties, "verificationCheckedAt")
 		delete(additionalProperties, "verificationStatus")
 		o.AdditionalProperties = additionalProperties
 	}

@@ -25,9 +25,12 @@ type ApiError struct {
 	Details *string `json:"details,omitempty"`
 	Error string `json:"error"`
 	Issues []ApiValidationIssue `json:"issues,omitempty"`
+	LastClear *LastClearResult `json:"lastClear,omitempty"`
 	Message *string `json:"message,omitempty"`
 	RemainingCredits *float32 `json:"remainingCredits,omitempty"`
 	RequestId *string `json:"requestId,omitempty"`
+	// Seconds to wait before sending the request again; the same as the Retry-After header.
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
 	StatusCode *int32 `json:"statusCode,omitempty"`
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 	AdditionalProperties map[string]interface{}
@@ -173,6 +176,38 @@ func (o *ApiError) SetIssues(v []ApiValidationIssue) {
 	o.Issues = v
 }
 
+// GetLastClear returns the LastClear field value if set, zero value otherwise.
+func (o *ApiError) GetLastClear() LastClearResult {
+	if o == nil || IsNil(o.LastClear) {
+		var ret LastClearResult
+		return ret
+	}
+	return *o.LastClear
+}
+
+// GetLastClearOk returns a tuple with the LastClear field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiError) GetLastClearOk() (*LastClearResult, bool) {
+	if o == nil || IsNil(o.LastClear) {
+		return nil, false
+	}
+	return o.LastClear, true
+}
+
+// HasLastClear returns a boolean if a field has been set.
+func (o *ApiError) HasLastClear() bool {
+	if o != nil && !IsNil(o.LastClear) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastClear gets a reference to the given LastClearResult and assigns it to the LastClear field.
+func (o *ApiError) SetLastClear(v LastClearResult) {
+	o.LastClear = &v
+}
+
 // GetMessage returns the Message field value if set, zero value otherwise.
 func (o *ApiError) GetMessage() string {
 	if o == nil || IsNil(o.Message) {
@@ -269,6 +304,38 @@ func (o *ApiError) SetRequestId(v string) {
 	o.RequestId = &v
 }
 
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *ApiError) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiError) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *ApiError) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *ApiError) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
 // GetStatusCode returns the StatusCode field value if set, zero value otherwise.
 func (o *ApiError) GetStatusCode() int32 {
 	if o == nil || IsNil(o.StatusCode) {
@@ -353,6 +420,9 @@ func (o ApiError) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Issues) {
 		toSerialize["issues"] = o.Issues
 	}
+	if !IsNil(o.LastClear) {
+		toSerialize["lastClear"] = o.LastClear
+	}
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
 	}
@@ -361,6 +431,9 @@ func (o ApiError) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RequestId) {
 		toSerialize["requestId"] = o.RequestId
+	}
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
 	}
 	if !IsNil(o.StatusCode) {
 		toSerialize["statusCode"] = o.StatusCode
@@ -415,9 +488,11 @@ func (o *ApiError) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "details")
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "issues")
+		delete(additionalProperties, "lastClear")
 		delete(additionalProperties, "message")
 		delete(additionalProperties, "remainingCredits")
 		delete(additionalProperties, "requestId")
+		delete(additionalProperties, "retryAfterSeconds")
 		delete(additionalProperties, "statusCode")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties

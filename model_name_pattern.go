@@ -22,6 +22,7 @@ var _ MappedNullable = &NamePattern{}
 type NamePattern struct {
 	Pattern string `json:"pattern"`
 	Score float32 `json:"score"`
+	Seen *int32 `json:"seen,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -94,6 +95,38 @@ func (o *NamePattern) SetScore(v float32) {
 	o.Score = v
 }
 
+// GetSeen returns the Seen field value if set, zero value otherwise.
+func (o *NamePattern) GetSeen() int32 {
+	if o == nil || IsNil(o.Seen) {
+		var ret int32
+		return ret
+	}
+	return *o.Seen
+}
+
+// GetSeenOk returns a tuple with the Seen field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NamePattern) GetSeenOk() (*int32, bool) {
+	if o == nil || IsNil(o.Seen) {
+		return nil, false
+	}
+	return o.Seen, true
+}
+
+// HasSeen returns a boolean if a field has been set.
+func (o *NamePattern) HasSeen() bool {
+	if o != nil && !IsNil(o.Seen) {
+		return true
+	}
+
+	return false
+}
+
+// SetSeen gets a reference to the given int32 and assigns it to the Seen field.
+func (o *NamePattern) SetSeen(v int32) {
+	o.Seen = &v
+}
+
 func (o NamePattern) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -106,6 +139,9 @@ func (o NamePattern) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["pattern"] = o.Pattern
 	toSerialize["score"] = o.Score
+	if !IsNil(o.Seen) {
+		toSerialize["seen"] = o.Seen
+	}
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -152,6 +188,7 @@ func (o *NamePattern) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "pattern")
 		delete(additionalProperties, "score")
+		delete(additionalProperties, "seen")
 		o.AdditionalProperties = additionalProperties
 	}
 

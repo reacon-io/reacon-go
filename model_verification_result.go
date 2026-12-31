@@ -12,6 +12,7 @@ package reacon
 
 import (
 	"encoding/json"
+	"time"
 	"fmt"
 )
 
@@ -21,11 +22,19 @@ var _ MappedNullable = &VerificationResult{}
 // VerificationResult struct for VerificationResult
 type VerificationResult struct {
 	AcceptsAll NullableBool `json:"acceptsAll"`
+	// What the mail server said about the address. Missing on older stored results. Known values: accepted, recipient_invalid, route_blocked, retryable, unresolved. Clients preserve future values.
+	Answer *string `json:"answer,omitempty"`
 	Cached *bool `json:"cached,omitempty"`
 	// Known values: live, 1d, 1w, 1m. Clients preserve future values.
 	CachePolicy *string `json:"cachePolicy,omitempty"`
 	CatchAll bool `json:"catchAll"`
+	// When the mail server was asked. Earlier than the request when cached is true; only the day (midnight UTC) when it was not a check of your team.
+	CheckedAt *time.Time `json:"checkedAt,omitempty"`
+	// Whether the domain is known for throwaway addresses. False also when that was not tested: read disposableChecked first.
 	Disposable bool `json:"disposable"`
+	// Whether disposable was really tested. When it is false or missing, disposable says nothing.
+	DisposableChecked *bool `json:"disposableChecked,omitempty"`
+	LastClear *LastClearResult `json:"lastClear,omitempty"`
 	MxHost *string `json:"mxHost,omitempty"`
 	ResolvedIp *string `json:"resolvedIp,omitempty"`
 	Score *float32 `json:"score,omitempty"`
@@ -81,6 +90,38 @@ func (o *VerificationResult) GetAcceptsAllOk() (*bool, bool) {
 // SetAcceptsAll sets field value
 func (o *VerificationResult) SetAcceptsAll(v bool) {
 	o.AcceptsAll.Set(&v)
+}
+
+// GetAnswer returns the Answer field value if set, zero value otherwise.
+func (o *VerificationResult) GetAnswer() string {
+	if o == nil || IsNil(o.Answer) {
+		var ret string
+		return ret
+	}
+	return *o.Answer
+}
+
+// GetAnswerOk returns a tuple with the Answer field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResult) GetAnswerOk() (*string, bool) {
+	if o == nil || IsNil(o.Answer) {
+		return nil, false
+	}
+	return o.Answer, true
+}
+
+// HasAnswer returns a boolean if a field has been set.
+func (o *VerificationResult) HasAnswer() bool {
+	if o != nil && !IsNil(o.Answer) {
+		return true
+	}
+
+	return false
+}
+
+// SetAnswer gets a reference to the given string and assigns it to the Answer field.
+func (o *VerificationResult) SetAnswer(v string) {
+	o.Answer = &v
 }
 
 // GetCached returns the Cached field value if set, zero value otherwise.
@@ -171,6 +212,38 @@ func (o *VerificationResult) SetCatchAll(v bool) {
 	o.CatchAll = v
 }
 
+// GetCheckedAt returns the CheckedAt field value if set, zero value otherwise.
+func (o *VerificationResult) GetCheckedAt() time.Time {
+	if o == nil || IsNil(o.CheckedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.CheckedAt
+}
+
+// GetCheckedAtOk returns a tuple with the CheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResult) GetCheckedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.CheckedAt) {
+		return nil, false
+	}
+	return o.CheckedAt, true
+}
+
+// HasCheckedAt returns a boolean if a field has been set.
+func (o *VerificationResult) HasCheckedAt() bool {
+	if o != nil && !IsNil(o.CheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetCheckedAt gets a reference to the given time.Time and assigns it to the CheckedAt field.
+func (o *VerificationResult) SetCheckedAt(v time.Time) {
+	o.CheckedAt = &v
+}
+
 // GetDisposable returns the Disposable field value
 func (o *VerificationResult) GetDisposable() bool {
 	if o == nil {
@@ -193,6 +266,70 @@ func (o *VerificationResult) GetDisposableOk() (*bool, bool) {
 // SetDisposable sets field value
 func (o *VerificationResult) SetDisposable(v bool) {
 	o.Disposable = v
+}
+
+// GetDisposableChecked returns the DisposableChecked field value if set, zero value otherwise.
+func (o *VerificationResult) GetDisposableChecked() bool {
+	if o == nil || IsNil(o.DisposableChecked) {
+		var ret bool
+		return ret
+	}
+	return *o.DisposableChecked
+}
+
+// GetDisposableCheckedOk returns a tuple with the DisposableChecked field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResult) GetDisposableCheckedOk() (*bool, bool) {
+	if o == nil || IsNil(o.DisposableChecked) {
+		return nil, false
+	}
+	return o.DisposableChecked, true
+}
+
+// HasDisposableChecked returns a boolean if a field has been set.
+func (o *VerificationResult) HasDisposableChecked() bool {
+	if o != nil && !IsNil(o.DisposableChecked) {
+		return true
+	}
+
+	return false
+}
+
+// SetDisposableChecked gets a reference to the given bool and assigns it to the DisposableChecked field.
+func (o *VerificationResult) SetDisposableChecked(v bool) {
+	o.DisposableChecked = &v
+}
+
+// GetLastClear returns the LastClear field value if set, zero value otherwise.
+func (o *VerificationResult) GetLastClear() LastClearResult {
+	if o == nil || IsNil(o.LastClear) {
+		var ret LastClearResult
+		return ret
+	}
+	return *o.LastClear
+}
+
+// GetLastClearOk returns a tuple with the LastClear field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResult) GetLastClearOk() (*LastClearResult, bool) {
+	if o == nil || IsNil(o.LastClear) {
+		return nil, false
+	}
+	return o.LastClear, true
+}
+
+// HasLastClear returns a boolean if a field has been set.
+func (o *VerificationResult) HasLastClear() bool {
+	if o != nil && !IsNil(o.LastClear) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastClear gets a reference to the given LastClearResult and assigns it to the LastClear field.
+func (o *VerificationResult) SetLastClear(v LastClearResult) {
+	o.LastClear = &v
 }
 
 // GetMxHost returns the MxHost field value if set, zero value otherwise.
@@ -326,6 +463,9 @@ func (o VerificationResult) MarshalJSON() ([]byte, error) {
 func (o VerificationResult) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["acceptsAll"] = o.AcceptsAll.Get()
+	if !IsNil(o.Answer) {
+		toSerialize["answer"] = o.Answer
+	}
 	if !IsNil(o.Cached) {
 		toSerialize["cached"] = o.Cached
 	}
@@ -333,7 +473,16 @@ func (o VerificationResult) ToMap() (map[string]interface{}, error) {
 		toSerialize["cachePolicy"] = o.CachePolicy
 	}
 	toSerialize["catchAll"] = o.CatchAll
+	if !IsNil(o.CheckedAt) {
+		toSerialize["checkedAt"] = o.CheckedAt
+	}
 	toSerialize["disposable"] = o.Disposable
+	if !IsNil(o.DisposableChecked) {
+		toSerialize["disposableChecked"] = o.DisposableChecked
+	}
+	if !IsNil(o.LastClear) {
+		toSerialize["lastClear"] = o.LastClear
+	}
 	if !IsNil(o.MxHost) {
 		toSerialize["mxHost"] = o.MxHost
 	}
@@ -391,10 +540,14 @@ func (o *VerificationResult) UnmarshalJSON(data []byte) (err error) {
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "acceptsAll")
+		delete(additionalProperties, "answer")
 		delete(additionalProperties, "cached")
 		delete(additionalProperties, "cachePolicy")
 		delete(additionalProperties, "catchAll")
+		delete(additionalProperties, "checkedAt")
 		delete(additionalProperties, "disposable")
+		delete(additionalProperties, "disposableChecked")
+		delete(additionalProperties, "lastClear")
 		delete(additionalProperties, "mxHost")
 		delete(additionalProperties, "resolvedIp")
 		delete(additionalProperties, "score")

@@ -21,10 +21,14 @@ var _ MappedNullable = &NameVerificationItem{}
 
 // NameVerificationItem struct for NameVerificationItem
 type NameVerificationItem struct {
+	CheckedAt *time.Time `json:"checkedAt,omitempty"`
+	Email *string `json:"email,omitempty"`
+	// No longer sent: verdict unknown says that an address could not be checked.
+	// Deprecated
 	Error *string `json:"error,omitempty"`
 	Id string `json:"id"`
 	UpdatedAt time.Time `json:"updatedAt"`
-	// Known values: deliverable, undeliverable. Clients preserve future values.
+	// Known values: deliverable, undeliverable, accepts_all, unknown. Clients preserve future values.
 	Verdict string `json:"verdict"`
 	AdditionalProperties map[string]interface{}
 }
@@ -51,7 +55,72 @@ func NewNameVerificationItemWithDefaults() *NameVerificationItem {
 	return &this
 }
 
+// GetCheckedAt returns the CheckedAt field value if set, zero value otherwise.
+func (o *NameVerificationItem) GetCheckedAt() time.Time {
+	if o == nil || IsNil(o.CheckedAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.CheckedAt
+}
+
+// GetCheckedAtOk returns a tuple with the CheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationItem) GetCheckedAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.CheckedAt) {
+		return nil, false
+	}
+	return o.CheckedAt, true
+}
+
+// HasCheckedAt returns a boolean if a field has been set.
+func (o *NameVerificationItem) HasCheckedAt() bool {
+	if o != nil && !IsNil(o.CheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetCheckedAt gets a reference to the given time.Time and assigns it to the CheckedAt field.
+func (o *NameVerificationItem) SetCheckedAt(v time.Time) {
+	o.CheckedAt = &v
+}
+
+// GetEmail returns the Email field value if set, zero value otherwise.
+func (o *NameVerificationItem) GetEmail() string {
+	if o == nil || IsNil(o.Email) {
+		var ret string
+		return ret
+	}
+	return *o.Email
+}
+
+// GetEmailOk returns a tuple with the Email field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *NameVerificationItem) GetEmailOk() (*string, bool) {
+	if o == nil || IsNil(o.Email) {
+		return nil, false
+	}
+	return o.Email, true
+}
+
+// HasEmail returns a boolean if a field has been set.
+func (o *NameVerificationItem) HasEmail() bool {
+	if o != nil && !IsNil(o.Email) {
+		return true
+	}
+
+	return false
+}
+
+// SetEmail gets a reference to the given string and assigns it to the Email field.
+func (o *NameVerificationItem) SetEmail(v string) {
+	o.Email = &v
+}
+
 // GetError returns the Error field value if set, zero value otherwise.
+// Deprecated
 func (o *NameVerificationItem) GetError() string {
 	if o == nil || IsNil(o.Error) {
 		var ret string
@@ -62,6 +131,7 @@ func (o *NameVerificationItem) GetError() string {
 
 // GetErrorOk returns a tuple with the Error field value if set, nil otherwise
 // and a boolean to check if the value has been set.
+// Deprecated
 func (o *NameVerificationItem) GetErrorOk() (*string, bool) {
 	if o == nil || IsNil(o.Error) {
 		return nil, false
@@ -79,6 +149,7 @@ func (o *NameVerificationItem) HasError() bool {
 }
 
 // SetError gets a reference to the given string and assigns it to the Error field.
+// Deprecated
 func (o *NameVerificationItem) SetError(v string) {
 	o.Error = &v
 }
@@ -165,6 +236,12 @@ func (o NameVerificationItem) MarshalJSON() ([]byte, error) {
 
 func (o NameVerificationItem) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.CheckedAt) {
+		toSerialize["checkedAt"] = o.CheckedAt
+	}
+	if !IsNil(o.Email) {
+		toSerialize["email"] = o.Email
+	}
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
@@ -216,6 +293,8 @@ func (o *NameVerificationItem) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "checkedAt")
+		delete(additionalProperties, "email")
 		delete(additionalProperties, "error")
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "updatedAt")

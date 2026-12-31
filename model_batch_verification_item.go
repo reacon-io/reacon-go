@@ -18,10 +18,11 @@ import (
 // checks if the BatchVerificationItem type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BatchVerificationItem{}
 
-// BatchVerificationItem Each item has either result or error. An item failure does not change the batch HTTP 200 status.
+// BatchVerificationItem Each item has one of result, pending or error. pending means the mail server has not answered yet: send that address again after retryAfterSeconds. An item failure does not change the batch HTTP 200 status.
 type BatchVerificationItem struct {
 	Email string `json:"email"`
 	Error *BatchVerificationError `json:"error,omitempty"`
+	Pending *VerificationPending `json:"pending,omitempty"`
 	Result *VerificationResult `json:"result,omitempty"`
 	Stages []VerificationStage `json:"stages"`
 	AdditionalProperties map[string]interface{}
@@ -104,6 +105,38 @@ func (o *BatchVerificationItem) SetError(v BatchVerificationError) {
 	o.Error = &v
 }
 
+// GetPending returns the Pending field value if set, zero value otherwise.
+func (o *BatchVerificationItem) GetPending() VerificationPending {
+	if o == nil || IsNil(o.Pending) {
+		var ret VerificationPending
+		return ret
+	}
+	return *o.Pending
+}
+
+// GetPendingOk returns a tuple with the Pending field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BatchVerificationItem) GetPendingOk() (*VerificationPending, bool) {
+	if o == nil || IsNil(o.Pending) {
+		return nil, false
+	}
+	return o.Pending, true
+}
+
+// HasPending returns a boolean if a field has been set.
+func (o *BatchVerificationItem) HasPending() bool {
+	if o != nil && !IsNil(o.Pending) {
+		return true
+	}
+
+	return false
+}
+
+// SetPending gets a reference to the given VerificationPending and assigns it to the Pending field.
+func (o *BatchVerificationItem) SetPending(v VerificationPending) {
+	o.Pending = &v
+}
+
 // GetResult returns the Result field value if set, zero value otherwise.
 func (o *BatchVerificationItem) GetResult() VerificationResult {
 	if o == nil || IsNil(o.Result) {
@@ -174,6 +207,9 @@ func (o BatchVerificationItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
 	}
+	if !IsNil(o.Pending) {
+		toSerialize["pending"] = o.Pending
+	}
 	if !IsNil(o.Result) {
 		toSerialize["result"] = o.Result
 	}
@@ -224,6 +260,7 @@ func (o *BatchVerificationItem) UnmarshalJSON(data []byte) (err error) {
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
 		delete(additionalProperties, "email")
 		delete(additionalProperties, "error")
+		delete(additionalProperties, "pending")
 		delete(additionalProperties, "result")
 		delete(additionalProperties, "stages")
 		o.AdditionalProperties = additionalProperties

@@ -21,8 +21,15 @@ var _ MappedNullable = &VerificationResponse{}
 
 // VerificationResponse struct for VerificationResponse
 type VerificationResponse struct {
+	Message *string `json:"message,omitempty"`
+	// When the mail server is asked again, if it said \"later\".
+	NextRetryAt *time.Time `json:"nextRetryAt,omitempty"`
 	Result VerificationResult `json:"result"`
+	// Seconds to wait before sending the request again; the same as the Retry-After header.
+	RetryAfterSeconds *int32 `json:"retryAfterSeconds,omitempty"`
 	Stages []VerificationStage `json:"stages"`
+	// Only while the check is not finished: queued or processing. Clients preserve future values.
+	State *string `json:"state,omitempty"`
 	UpdatedAt time.Time `json:"updatedAt"`
 	AdditionalProperties map[string]interface{}
 }
@@ -49,6 +56,70 @@ func NewVerificationResponseWithDefaults() *VerificationResponse {
 	return &this
 }
 
+// GetMessage returns the Message field value if set, zero value otherwise.
+func (o *VerificationResponse) GetMessage() string {
+	if o == nil || IsNil(o.Message) {
+		var ret string
+		return ret
+	}
+	return *o.Message
+}
+
+// GetMessageOk returns a tuple with the Message field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResponse) GetMessageOk() (*string, bool) {
+	if o == nil || IsNil(o.Message) {
+		return nil, false
+	}
+	return o.Message, true
+}
+
+// HasMessage returns a boolean if a field has been set.
+func (o *VerificationResponse) HasMessage() bool {
+	if o != nil && !IsNil(o.Message) {
+		return true
+	}
+
+	return false
+}
+
+// SetMessage gets a reference to the given string and assigns it to the Message field.
+func (o *VerificationResponse) SetMessage(v string) {
+	o.Message = &v
+}
+
+// GetNextRetryAt returns the NextRetryAt field value if set, zero value otherwise.
+func (o *VerificationResponse) GetNextRetryAt() time.Time {
+	if o == nil || IsNil(o.NextRetryAt) {
+		var ret time.Time
+		return ret
+	}
+	return *o.NextRetryAt
+}
+
+// GetNextRetryAtOk returns a tuple with the NextRetryAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResponse) GetNextRetryAtOk() (*time.Time, bool) {
+	if o == nil || IsNil(o.NextRetryAt) {
+		return nil, false
+	}
+	return o.NextRetryAt, true
+}
+
+// HasNextRetryAt returns a boolean if a field has been set.
+func (o *VerificationResponse) HasNextRetryAt() bool {
+	if o != nil && !IsNil(o.NextRetryAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetNextRetryAt gets a reference to the given time.Time and assigns it to the NextRetryAt field.
+func (o *VerificationResponse) SetNextRetryAt(v time.Time) {
+	o.NextRetryAt = &v
+}
+
 // GetResult returns the Result field value
 func (o *VerificationResponse) GetResult() VerificationResult {
 	if o == nil {
@@ -73,6 +144,38 @@ func (o *VerificationResponse) SetResult(v VerificationResult) {
 	o.Result = v
 }
 
+// GetRetryAfterSeconds returns the RetryAfterSeconds field value if set, zero value otherwise.
+func (o *VerificationResponse) GetRetryAfterSeconds() int32 {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		var ret int32
+		return ret
+	}
+	return *o.RetryAfterSeconds
+}
+
+// GetRetryAfterSecondsOk returns a tuple with the RetryAfterSeconds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResponse) GetRetryAfterSecondsOk() (*int32, bool) {
+	if o == nil || IsNil(o.RetryAfterSeconds) {
+		return nil, false
+	}
+	return o.RetryAfterSeconds, true
+}
+
+// HasRetryAfterSeconds returns a boolean if a field has been set.
+func (o *VerificationResponse) HasRetryAfterSeconds() bool {
+	if o != nil && !IsNil(o.RetryAfterSeconds) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetryAfterSeconds gets a reference to the given int32 and assigns it to the RetryAfterSeconds field.
+func (o *VerificationResponse) SetRetryAfterSeconds(v int32) {
+	o.RetryAfterSeconds = &v
+}
+
 // GetStages returns the Stages field value
 func (o *VerificationResponse) GetStages() []VerificationStage {
 	if o == nil {
@@ -95,6 +198,38 @@ func (o *VerificationResponse) GetStagesOk() ([]VerificationStage, bool) {
 // SetStages sets field value
 func (o *VerificationResponse) SetStages(v []VerificationStage) {
 	o.Stages = v
+}
+
+// GetState returns the State field value if set, zero value otherwise.
+func (o *VerificationResponse) GetState() string {
+	if o == nil || IsNil(o.State) {
+		var ret string
+		return ret
+	}
+	return *o.State
+}
+
+// GetStateOk returns a tuple with the State field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResponse) GetStateOk() (*string, bool) {
+	if o == nil || IsNil(o.State) {
+		return nil, false
+	}
+	return o.State, true
+}
+
+// HasState returns a boolean if a field has been set.
+func (o *VerificationResponse) HasState() bool {
+	if o != nil && !IsNil(o.State) {
+		return true
+	}
+
+	return false
+}
+
+// SetState gets a reference to the given string and assigns it to the State field.
+func (o *VerificationResponse) SetState(v string) {
+	o.State = &v
 }
 
 // GetUpdatedAt returns the UpdatedAt field value
@@ -131,8 +266,20 @@ func (o VerificationResponse) MarshalJSON() ([]byte, error) {
 
 func (o VerificationResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Message) {
+		toSerialize["message"] = o.Message
+	}
+	if !IsNil(o.NextRetryAt) {
+		toSerialize["nextRetryAt"] = o.NextRetryAt
+	}
 	toSerialize["result"] = o.Result
+	if !IsNil(o.RetryAfterSeconds) {
+		toSerialize["retryAfterSeconds"] = o.RetryAfterSeconds
+	}
 	toSerialize["stages"] = o.Stages
+	if !IsNil(o.State) {
+		toSerialize["state"] = o.State
+	}
 	toSerialize["updatedAt"] = o.UpdatedAt
 
 	for key, value := range o.AdditionalProperties {
@@ -179,8 +326,12 @@ func (o *VerificationResponse) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "message")
+		delete(additionalProperties, "nextRetryAt")
 		delete(additionalProperties, "result")
+		delete(additionalProperties, "retryAfterSeconds")
 		delete(additionalProperties, "stages")
+		delete(additionalProperties, "state")
 		delete(additionalProperties, "updatedAt")
 		o.AdditionalProperties = additionalProperties
 	}
