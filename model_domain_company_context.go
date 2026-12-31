@@ -20,6 +20,7 @@ var _ MappedNullable = &DomainCompanyContext{}
 
 // DomainCompanyContext struct for DomainCompanyContext
 type DomainCompanyContext struct {
+	Accounts *InsightAccounts `json:"accounts,omitempty"`
 	Company NullableDomainCompanyContextCompany `json:"company"`
 	Domain string `json:"domain"`
 	AdditionalProperties map[string]interface{}
@@ -44,6 +45,38 @@ func NewDomainCompanyContext(company NullableDomainCompanyContextCompany, domain
 func NewDomainCompanyContextWithDefaults() *DomainCompanyContext {
 	this := DomainCompanyContext{}
 	return &this
+}
+
+// GetAccounts returns the Accounts field value if set, zero value otherwise.
+func (o *DomainCompanyContext) GetAccounts() InsightAccounts {
+	if o == nil || IsNil(o.Accounts) {
+		var ret InsightAccounts
+		return ret
+	}
+	return *o.Accounts
+}
+
+// GetAccountsOk returns a tuple with the Accounts field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DomainCompanyContext) GetAccountsOk() (*InsightAccounts, bool) {
+	if o == nil || IsNil(o.Accounts) {
+		return nil, false
+	}
+	return o.Accounts, true
+}
+
+// HasAccounts returns a boolean if a field has been set.
+func (o *DomainCompanyContext) HasAccounts() bool {
+	if o != nil && !IsNil(o.Accounts) {
+		return true
+	}
+
+	return false
+}
+
+// SetAccounts gets a reference to the given InsightAccounts and assigns it to the Accounts field.
+func (o *DomainCompanyContext) SetAccounts(v InsightAccounts) {
+	o.Accounts = &v
 }
 
 // GetCompany returns the Company field value
@@ -106,6 +139,9 @@ func (o DomainCompanyContext) MarshalJSON() ([]byte, error) {
 
 func (o DomainCompanyContext) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Accounts) {
+		toSerialize["accounts"] = o.Accounts
+	}
 	toSerialize["company"] = o.Company.Get()
 	toSerialize["domain"] = o.Domain
 
@@ -152,6 +188,7 @@ func (o *DomainCompanyContext) UnmarshalJSON(data []byte) (err error) {
 	additionalProperties := make(map[string]interface{})
 
 	if err = json.Unmarshal(data, &additionalProperties); err == nil {
+		delete(additionalProperties, "accounts")
 		delete(additionalProperties, "company")
 		delete(additionalProperties, "domain")
 		o.AdditionalProperties = additionalProperties

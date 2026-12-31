@@ -19,6 +19,7 @@ var _ MappedNullable = &MailPostDeliverabilityMailboxesByMailboxIdPauseRequest{}
 
 // MailPostDeliverabilityMailboxesByMailboxIdPauseRequest struct for MailPostDeliverabilityMailboxesByMailboxIdPauseRequest
 type MailPostDeliverabilityMailboxesByMailboxIdPauseRequest struct {
+	// Additional server validation applies; this structural schema does not express every contextual or cross-field rule.
 	Reason *string `json:"reason,omitempty"`
 }
 
