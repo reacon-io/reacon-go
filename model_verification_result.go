@@ -35,6 +35,8 @@ type VerificationResult struct {
 	// Whether disposable was really tested. When it is false or missing, disposable says nothing.
 	DisposableChecked *bool `json:"disposableChecked,omitempty"`
 	LastClear *LastClearResult `json:"lastClear,omitempty"`
+	// Sent as true when the mailbox exists but is full: it takes no mail right now. status is then risky and answer is retryable, and the check is free. Try again in a week. Missing means that nothing is known about it.
+	MailboxFull *bool `json:"mailboxFull,omitempty"`
 	MxHost *string `json:"mxHost,omitempty"`
 	ResolvedIp *string `json:"resolvedIp,omitempty"`
 	Score *float32 `json:"score,omitempty"`
@@ -332,6 +334,38 @@ func (o *VerificationResult) SetLastClear(v LastClearResult) {
 	o.LastClear = &v
 }
 
+// GetMailboxFull returns the MailboxFull field value if set, zero value otherwise.
+func (o *VerificationResult) GetMailboxFull() bool {
+	if o == nil || IsNil(o.MailboxFull) {
+		var ret bool
+		return ret
+	}
+	return *o.MailboxFull
+}
+
+// GetMailboxFullOk returns a tuple with the MailboxFull field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *VerificationResult) GetMailboxFullOk() (*bool, bool) {
+	if o == nil || IsNil(o.MailboxFull) {
+		return nil, false
+	}
+	return o.MailboxFull, true
+}
+
+// HasMailboxFull returns a boolean if a field has been set.
+func (o *VerificationResult) HasMailboxFull() bool {
+	if o != nil && !IsNil(o.MailboxFull) {
+		return true
+	}
+
+	return false
+}
+
+// SetMailboxFull gets a reference to the given bool and assigns it to the MailboxFull field.
+func (o *VerificationResult) SetMailboxFull(v bool) {
+	o.MailboxFull = &v
+}
+
 // GetMxHost returns the MxHost field value if set, zero value otherwise.
 func (o *VerificationResult) GetMxHost() string {
 	if o == nil || IsNil(o.MxHost) {
@@ -483,6 +517,9 @@ func (o VerificationResult) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.LastClear) {
 		toSerialize["lastClear"] = o.LastClear
 	}
+	if !IsNil(o.MailboxFull) {
+		toSerialize["mailboxFull"] = o.MailboxFull
+	}
 	if !IsNil(o.MxHost) {
 		toSerialize["mxHost"] = o.MxHost
 	}
@@ -548,6 +585,7 @@ func (o *VerificationResult) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "disposable")
 		delete(additionalProperties, "disposableChecked")
 		delete(additionalProperties, "lastClear")
+		delete(additionalProperties, "mailboxFull")
 		delete(additionalProperties, "mxHost")
 		delete(additionalProperties, "resolvedIp")
 		delete(additionalProperties, "score")
