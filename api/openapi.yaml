@@ -15884,6 +15884,7 @@ components:
           lastClear:
             checkedAt: 2000-01-23T04:56:07.000+00:00
             status: status
+          mailboxFull: true
           mxHost: mxHost
           resolvedIp: resolvedIp
           score: 0.8008281904610115
@@ -15978,6 +15979,7 @@ components:
             lastClear:
               checkedAt: 2000-01-23T04:56:07.000+00:00
               status: status
+            mailboxFull: true
             mxHost: mxHost
             resolvedIp: resolvedIp
             score: 0.8008281904610115
@@ -16025,6 +16027,7 @@ components:
             lastClear:
               checkedAt: 2000-01-23T04:56:07.000+00:00
               status: status
+            mailboxFull: true
             mxHost: mxHost
             resolvedIp: resolvedIp
             score: 0.8008281904610115
@@ -37546,6 +37549,7 @@ components:
           lastClear:
             checkedAt: 2000-01-23T04:56:07.000+00:00
             status: status
+          mailboxFull: true
           mxHost: mxHost
           resolvedIp: resolvedIp
           score: 0.8008281904610115
@@ -37615,6 +37619,7 @@ components:
         lastClear:
           checkedAt: 2000-01-23T04:56:07.000+00:00
           status: status
+        mailboxFull: true
         mxHost: mxHost
         resolvedIp: resolvedIp
         score: 0.8008281904610115
@@ -37662,6 +37667,12 @@ components:
           type: boolean
         lastClear:
           $ref: "#/components/schemas/LastClearResult"
+        mailboxFull:
+          description: "Sent as true when the mailbox exists but is full: it takes\
+            \ no mail right now. status is then risky and answer is retryable, and\
+            \ the check is free. Try again in a week. Missing means that nothing is\
+            \ known about it."
+          type: boolean
         mxHost:
           type: string
         resolvedIp:
