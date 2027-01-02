@@ -480,13 +480,15 @@ paths:
         \ the number of distinct pages that showed it recently (currently the last\
         \ 30 days), or null when unknown. has_accounts says whether the email is known\
         \ to have an account on a platform, from the last 30 days; Web insights says\
-        \ where. status_checked_at is the day of the check behind the status (midnight\
-        \ UTC), or null when unknown and until your team reveals the email: check\
-        \ an address again when it is older than 30 days. For an address that your\
-        \ team paid to check, status is the newest clear result. Until your team reveals\
-        \ an email, email, last_name, full_name, position and linkedin are null, and\
-        \ updated_at repeats created_at; category and status stay; first_name stays\
-        \ unless it could be a last name or an address, then it is null. position_known\
+        \ where. insights_open says whether your team has Web insights of the email\
+        \ open, so that asking for them again takes no credits; it never tells about\
+        \ other teams. status_checked_at is the day of the check behind the status\
+        \ (midnight UTC), or null when unknown and until your team reveals the email:\
+        \ check an address again when it is older than 30 days. For an address that\
+        \ your team paid to check, status is the newest clear result. Until your team\
+        \ reveals an email, email, last_name, full_name, position and linkedin are\
+        \ null, and updated_at repeats created_at; category and status stay; first_name\
+        \ stays unless it could be a last name or an address, then it is null. position_known\
         \ and linkedin_known say whether a job title and a LinkedIn profile are known.\
         \ The free plan lists only the first emails of a domain, the same ones it\
         \ can reveal: nextCursor is null at that point, a larger limit is cut there,\
@@ -17245,6 +17247,7 @@ components:
           full_name: full_name
           has_accounts: true
           id: id
+          insights_open: true
           last_name: last_name
           last_seen: last_seen
           linkedin: linkedin
@@ -17280,6 +17283,7 @@ components:
           full_name: full_name
           has_accounts: true
           id: id
+          insights_open: true
           last_name: last_name
           last_seen: last_seen
           linkedin: linkedin
@@ -38656,6 +38660,7 @@ components:
         full_name: full_name
         has_accounts: true
         id: id
+        insights_open: true
         last_name: last_name
         last_seen: last_seen
         linkedin: linkedin
@@ -38710,6 +38715,10 @@ components:
           type: boolean
         id:
           type: string
+        insights_open:
+          description: "Whether your team has Web insights of this email open: asking\
+            \ for them again takes no credits. It says nothing about other teams."
+          type: boolean
         last_name:
           nullable: true
           type: string
