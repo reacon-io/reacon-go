@@ -31,6 +31,8 @@ type EmailPageResultsInner struct {
 	// Whether this email is known to have an account on a platform, from the last 30 days. Web insights says where. false: none is known.
 	HasAccounts *bool `json:"has_accounts,omitempty"`
 	Id string `json:"id"`
+	// Whether your team has Web insights of this email open: asking for them again takes no credits. It says nothing about other teams.
+	InsightsOpen *bool `json:"insights_open,omitempty"`
 	LastName NullableString `json:"last_name,omitempty"`
 	LastSeen string `json:"last_seen"`
 	Linkedin NullableString `json:"linkedin,omitempty"`
@@ -416,6 +418,38 @@ func (o *EmailPageResultsInner) GetIdOk() (*string, bool) {
 // SetId sets field value
 func (o *EmailPageResultsInner) SetId(v string) {
 	o.Id = v
+}
+
+// GetInsightsOpen returns the InsightsOpen field value if set, zero value otherwise.
+func (o *EmailPageResultsInner) GetInsightsOpen() bool {
+	if o == nil || IsNil(o.InsightsOpen) {
+		var ret bool
+		return ret
+	}
+	return *o.InsightsOpen
+}
+
+// GetInsightsOpenOk returns a tuple with the InsightsOpen field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EmailPageResultsInner) GetInsightsOpenOk() (*bool, bool) {
+	if o == nil || IsNil(o.InsightsOpen) {
+		return nil, false
+	}
+	return o.InsightsOpen, true
+}
+
+// HasInsightsOpen returns a boolean if a field has been set.
+func (o *EmailPageResultsInner) HasInsightsOpen() bool {
+	if o != nil && !IsNil(o.InsightsOpen) {
+		return true
+	}
+
+	return false
+}
+
+// SetInsightsOpen gets a reference to the given bool and assigns it to the InsightsOpen field.
+func (o *EmailPageResultsInner) SetInsightsOpen(v bool) {
+	o.InsightsOpen = &v
 }
 
 // GetLastName returns the LastName field value if set, zero value otherwise (both if not set or set to explicit null).
@@ -882,6 +916,9 @@ func (o EmailPageResultsInner) ToMap() (map[string]interface{}, error) {
 		toSerialize["has_accounts"] = o.HasAccounts
 	}
 	toSerialize["id"] = o.Id
+	if !IsNil(o.InsightsOpen) {
+		toSerialize["insights_open"] = o.InsightsOpen
+	}
 	if o.LastName.IsSet() {
 		toSerialize["last_name"] = o.LastName.Get()
 	}
@@ -972,6 +1009,7 @@ func (o *EmailPageResultsInner) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "full_name")
 		delete(additionalProperties, "has_accounts")
 		delete(additionalProperties, "id")
+		delete(additionalProperties, "insights_open")
 		delete(additionalProperties, "last_name")
 		delete(additionalProperties, "last_seen")
 		delete(additionalProperties, "linkedin")

@@ -1,4 +1,4 @@
-module github.com/reacon-io/reacon-go/v18
+module github.com/reacon-io/reacon-go/v19
 
 go 1.23
 
